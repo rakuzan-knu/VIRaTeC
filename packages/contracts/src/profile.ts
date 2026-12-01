@@ -71,8 +71,15 @@ const LINK_NORMALIZERS: Record<ProfileLinkKey, (value: string) => string | null>
   researchGate: (value) => normalizeUrlOnDomain(value, ['researchgate.net']),
   linkedin: (value) => normalizeUrlOnDomain(value, ['linkedin.com']),
   github: (value) => {
-    const url = /github\.com/i.test(value) ? parseHttpUrl(value) : null;
-    const handle = (url ? (url.pathname.split('/').find(Boolean) ?? '') : value).replace(/^@/, '');
+    const parsed = parseHttpUrl(value);
+    const isGithubUrl =
+      parsed !== null &&
+      (parsed.hostname.toLowerCase() === 'github.com' ||
+        parsed.hostname.toLowerCase() === 'www.github.com');
+    const handle = (isGithubUrl ? (parsed.pathname.split('/').find(Boolean) ?? '') : value).replace(
+      /^@/,
+      '',
+    );
     return GITHUB_PATTERN.test(handle) ? handle : null;
   },
   website: (value) => {

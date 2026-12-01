@@ -323,9 +323,9 @@ const renderSitemap = (site: Site, entries: SitemapEntry[], lastmod: string) =>
         `  <url><loc>${escapeText(site.url(path))}</loc>`,
         ...SEO_LOCALES.map(
           (locale) =>
-            `<xhtml:link rel="alternate" hreflang="${locale}" href="${escapeText(site.url(localePath(base, locale)))}" />`,
+            `<xhtml:link rel="alternate" hreflang="${locale}" href="${escapeAttribute(site.url(localePath(base, locale)))}" />`,
         ),
-        `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeText(site.url(base))}" />`,
+        `<xhtml:link rel="alternate" hreflang="x-default" href="${escapeAttribute(site.url(base))}" />`,
         `<lastmod>${lastmod}</lastmod><changefreq>${changefreq}</changefreq><priority>${priority}</priority></url>`,
       ].join(''),
     ),

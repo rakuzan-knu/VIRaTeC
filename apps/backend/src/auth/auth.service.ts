@@ -665,8 +665,10 @@ export class AuthService {
     if (user.passwordHash) {
       const checkKey = `password:check:${userId}`;
       await this.rateLimit?.consume(checkKey, RATE_LIMITS.passwordCheckPerAccount);
-      const isValid =
-        !!dto.currentPassword && (await argon2.verify(user.passwordHash, dto.currentPassword));
+      if (!dto.currentPassword) {
+        throw new ForbiddenException('Current password is incorrect');
+      }
+      const isValid = await argon2.verify(user.passwordHash, dto.currentPassword);
       if (!isValid) {
         throw new ForbiddenException('Current password is incorrect');
       }

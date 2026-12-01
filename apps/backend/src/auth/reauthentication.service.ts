@@ -44,7 +44,8 @@ export class ReauthenticationService {
     await this.rateLimit.consume(checkKey, RATE_LIMITS.passwordCheckPerAccount);
 
     if (user.passwordHash) {
-      const isValid = !!proof.password && (await argon2.verify(user.passwordHash, proof.password));
+      if (!proof.password) throw denied('Password is incorrect', 'PASSWORD_INCORRECT');
+      const isValid = await argon2.verify(user.passwordHash, proof.password);
       if (!isValid) throw denied('Password is incorrect', 'PASSWORD_INCORRECT');
     } else {
       await this.confirmGoogle(user, proof.googleCredential);
