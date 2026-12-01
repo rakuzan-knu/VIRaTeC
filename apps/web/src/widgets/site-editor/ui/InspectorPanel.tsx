@@ -52,10 +52,11 @@ export function InspectorPanel({ t }: { t: SiteEditorMessages }) {
 
   const updateField = (fieldId: string, localeCode: string, value: unknown) => {
     if (!data) return;
+    const current = useSiteEditorStore.getState().drafts[data.id];
     setDraft(data.id, {
-      version: draft?.version ?? data.version,
-      base: draft?.base ?? data.fields,
-      fields: withFieldValue(fields, fieldId, localeCode, value),
+      version: current?.version ?? data.version,
+      base: current?.base ?? data.fields,
+      fields: withFieldValue(current?.fields ?? data.fields, fieldId, localeCode, value),
     });
   };
 

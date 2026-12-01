@@ -33,9 +33,10 @@ for (const line of lines) {
   keys.add(key);
 }
 
-console.log(
-  `✅ .env.example validation passed. ${keys.size} variables configured without duplicates.`,
-);
 if (errorCount > 0) {
   process.exit(1);
 }
+
+console.log(
+  `✅ .env.example validation passed. ${keys.size} variables configured without duplicates.`,
+);

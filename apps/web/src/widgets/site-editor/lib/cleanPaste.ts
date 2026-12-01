@@ -18,7 +18,8 @@ const URL_ATTRS = [
 const isSafeUrl = (value: string): boolean => {
   const trimmed = value.trim();
   if (!trimmed) return true;
-  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  if (trimmed.startsWith('//') || trimmed.startsWith('/\\')) return false;
+  if (trimmed.startsWith('/')) return true;
   try {
     const parsed = new URL(trimmed, 'https://example.invalid');
     return SAFE_PROTOCOLS.has(parsed.protocol);

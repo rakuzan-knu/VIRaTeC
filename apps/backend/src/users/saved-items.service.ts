@@ -1,5 +1,5 @@
 import { BadRequestException, Injectable, NotFoundException } from '@nestjs/common';
-import { Prisma, SavedItemKind } from '@prisma/client';
+import { SavedItemKind } from '@prisma/client';
 import { SAVED_ITEMS_MAX } from '@viratec/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { SavedItemDto } from './dto/saved-item.dto';
@@ -33,38 +33,37 @@ export class SavedItemsService {
   }
 
   async save(userId: string, { kind, refId }: SavedItemDto) {
-    const [projectExists, existing, count] = await Promise.all([
-      kind === SavedItemKind.PROJECT
-        ? this.prisma.project
-            .findUnique({ where: { id: refId }, select: { id: true } })
-            .then(Boolean)
-        : true,
-      this.prisma.savedItem.findUnique({
-        where: { userId_kind_refId: { userId, kind, refId } },
+    if (kind === SavedItemKind.PROJECT) {
+      const project = await this.prisma.project.findUnique({
+        where: { id: refId },
         select: { id: true },
-      }),
-      this.prisma.savedItem.count({ where: { userId } }),
-    ]);
-    if (!projectExists) {
-      throw new NotFoundException('Project not found');
+      });
+      if (!project) {
+        throw new NotFoundException('Project not found');
+      }
     }
 
-    if (!existing) {
+    await this.prisma.$transaction(async (tx) => {
+      await tx.$queryRaw<{ id: string }[]>`
+        SELECT "id" FROM "users" WHERE "id" = ${userId} FOR UPDATE
+      `;
+      const existing = await tx.savedItem.findUnique({
+        where: { userId_kind_refId: { userId, kind, refId } },
+        select: { id: true },
+      });
+      if (existing) return;
+
+      const count = await tx.savedItem.count({ where: { userId } });
       if (count >= SAVED_ITEMS_MAX) {
         throw new BadRequestException(`You can save up to ${SAVED_ITEMS_MAX} items`);
       }
-      await this.prisma.savedItem
-        .upsert({
-          where: { userId_kind_refId: { userId, kind, refId } },
-          create: { userId, kind, refId },
-          update: {},
-        })
-        .catch((error: unknown) => {
-          if (!(error instanceof Prisma.PrismaClientKnownRequestError) || error.code !== 'P2002') {
-            throw error;
-          }
-        });
-    }
+
+      await tx.savedItem.upsert({
+        where: { userId_kind_refId: { userId, kind, refId } },
+        create: { userId, kind, refId },
+        update: {},
+      });
+    });
 
     return this.list(userId);
   }

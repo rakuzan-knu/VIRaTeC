@@ -1,6 +1,8 @@
 export function truncateText(text: string, maxLength: number): string {
-  if (text.length <= maxLength) return text;
-  return `${text.slice(0, maxLength).trim()}...`;
+  if (maxLength <= 0) return '';
+  const chars = Array.from(text);
+  if (chars.length <= maxLength) return text;
+  return `${chars.slice(0, maxLength).join('').trim()}...`;
 }
 
 const CYRILLIC_TO_LATIN: Record<string, string> = {
@@ -47,7 +49,7 @@ const transliterate = (text: string) =>
   [...text].map((char) => CYRILLIC_TO_LATIN[char] ?? char).join('');
 
 export function slugify(text: string): string {
-  return transliterate(text.toLowerCase().replace(/['’ʼ]/g, ''))
+  return transliterate(text.normalize('NFC').toLowerCase().replace(/['’ʼ]/g, ''))
     .normalize('NFKD')
     .replace(/[\u0300-\u036f]/g, '')
     .trim()
@@ -59,7 +61,10 @@ export function slugify(text: string): string {
 }
 
 export function getInitials(name: string): string {
-  const parts = name.trim().split(/\s+/);
-  if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
-  return (parts[0][0] + parts[parts.length - 1][0]).toUpperCase();
+  const parts = name.trim().split(/\s+/).filter(Boolean);
+  if (parts.length === 0) return '';
+  if (parts.length === 1) return Array.from(parts[0]).slice(0, 2).join('').toUpperCase();
+  const first = Array.from(parts[0])[0] ?? '';
+  const last = Array.from(parts[parts.length - 1])[0] ?? '';
+  return (first + last).toUpperCase();
 }

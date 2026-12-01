@@ -8,6 +8,7 @@ import {
 import { ConfigService } from '@nestjs/config';
 import { createHmac } from 'node:crypto';
 import * as QRCode from 'qrcode';
+import { Prisma } from '@prisma/client';
 import { BACKUP_CODE_COUNT, StaffRole } from '@viratec/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../security/audit.service';
@@ -112,12 +113,24 @@ export class TwoFactorService {
       throw new ConflictException('Two-factor authentication is already enabled');
     }
     const backupCodes = await this.replaceBackupCodes(userId);
-    if (sessionId) {
-      await this.prisma.refreshToken.updateMany({
-        where: { userId, sessionId, revoked: false },
-        data: { mfaVerifiedAt: new Date() },
-      });
-    }
+    await this.prisma.$transaction([
+      this.prisma.refreshToken.updateMany({
+        where: {
+          userId,
+          revoked: false,
+          ...(sessionId ? { sessionId: { not: sessionId } } : {}),
+        },
+        data: { revoked: true },
+      }),
+      ...(sessionId
+        ? [
+            this.prisma.refreshToken.updateMany({
+              where: { userId, sessionId, revoked: false },
+              data: { mfaVerifiedAt: new Date() },
+            }),
+          ]
+        : []),
+    ]);
     await this.rateLimit.reset(`mfa:setup:${userId}`);
     await this.audit.record({ action: 'auth.2fa_enabled', actorId: userId, client });
     return { backupCodes };
@@ -177,18 +190,25 @@ export class TwoFactorService {
     }
 
     await this.requireSecondFactor(userId, code, client);
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: userId },
-        data: {
-          twoFactorEnabled: false,
-          twoFactorSecret: null,
-          twoFactorPendingSecret: null,
-          twoFactorLastStep: null,
-        },
-      }),
-      this.prisma.backupCode.deleteMany({ where: { userId } }),
-    ]);
+    try {
+      await this.prisma.$transaction([
+        this.prisma.user.update({
+          where: { id: userId, staffRole: StaffRole.NONE },
+          data: {
+            twoFactorEnabled: false,
+            twoFactorSecret: null,
+            twoFactorPendingSecret: null,
+            twoFactorLastStep: null,
+          },
+        }),
+        this.prisma.backupCode.deleteMany({ where: { userId } }),
+      ]);
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new ForbiddenException('Two-factor authentication is mandatory for administrators');
+      }
+      throw error;
+    }
     await this.audit.record({ action: 'auth.2fa_disabled', actorId: userId, client });
     await this.securityMail?.twoFactorDisabled(user.email);
     return { success: true };
@@ -215,10 +235,13 @@ export class TwoFactorService {
     const now = Date.now();
     const elevatedUntil = new Date(now + STEP_UP_DURATION_MS);
     const publishElevatedUntil = new Date(now + STAFF_SESSION_MAX_AGE_MS);
-    await this.prisma.refreshToken.updateMany({
+    const { count } = await this.prisma.refreshToken.updateMany({
       where: { userId, sessionId, revoked: false },
       data: { elevatedUntil, publishElevatedUntil, mfaVerifiedAt: new Date(now) },
     });
+    if (count === 0) {
+      throw new UnauthorizedException('Session expired');
+    }
     await this.rateLimit.reset(`stepup:${userId}`);
     await this.audit.record({
       action: 'auth.step_up',

@@ -1,4 +1,4 @@
-import { Injectable, Logger, NotFoundException } from '@nestjs/common';
+import { BadRequestException, Injectable, Logger, NotFoundException } from '@nestjs/common';
 import { EventStatus, type Prisma } from '@prisma/client';
 import { PrismaService } from '../prisma/prisma.service';
 import { CreateEventDto } from './dto/create-event.dto';
@@ -10,6 +10,7 @@ import { eventPublishOutcome, toPublicEvent, type PublicEvent } from './event-ac
 import { EventDispatchScheduler } from './event-dispatch.scheduler';
 
 const CACHE_TTL_MS = 30_000;
+const NOTIFY_REGISTRATIONS_LIMIT = 10_000;
 
 type PublishedEventFields = Omit<Prisma.EventCreateInput, 'startDate' | 'endDate' | 'status'> & {
   startDate: Date;
@@ -66,15 +67,20 @@ export class EventsService {
   }
 
   async create(dto: CreateEventDto) {
+    const startDate = new Date(dto.startDate);
+    const endDate = new Date(dto.endDate);
+    if (endDate.getTime() <= startDate.getTime()) {
+      throw new BadRequestException('End date must be after start date');
+    }
     const event = await this.prisma.event.create({
       data: {
         ...dto,
-        startDate: new Date(dto.startDate),
-        endDate: new Date(dto.endDate),
+        startDate,
+        endDate,
       },
     });
     this.listCache.clear();
-    return event;
+    return toPublicEvent(event);
   }
 
   async applyPublishedChange(
@@ -87,6 +93,10 @@ export class EventsService {
       await tx.event.create({ data: { id, ...fields } });
       return;
     }
+
+    await tx.$queryRaw<{ id: string }[]>`
+      SELECT "id" FROM "events" WHERE "id" = ${id} FOR UPDATE
+    `;
 
     const now = new Date();
     const previous = await tx.event.findUniqueOrThrow({
@@ -120,6 +130,7 @@ export class EventsService {
     const registrations = await tx.eventRegistration.findMany({
       where: { eventId: id, user: { isBlocked: false } },
       select: { id: true },
+      take: NOTIFY_REGISTRATIONS_LIMIT,
     });
     await tx.eventNotification.createMany({
       data: registrations.map((registration) => ({

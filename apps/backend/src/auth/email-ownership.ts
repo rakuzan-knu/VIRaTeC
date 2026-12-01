@@ -1,5 +1,5 @@
 import { createHmac, randomInt } from 'node:crypto';
-import type { Prisma } from '@prisma/client';
+import { StaffRole, type Prisma } from '@prisma/client';
 import { EMAIL_TOKEN_LIMITS, type EmailTokenPurpose } from '@viratec/contracts';
 
 export const hashEmailToken = (key: Buffer, purpose: EmailTokenPurpose, value: string) =>
@@ -16,6 +16,9 @@ export const UNVERIFIED_ACCOUNT_CLAIM = {
   twoFactorSecret: null,
   twoFactorPendingSecret: null,
   twoFactorLastStep: null,
+  staffRole: StaffRole.NONE,
+  permissions: [],
+  staffExpiresAt: null,
 } satisfies Prisma.UserUpdateInput;
 
 export function claimUnverifiedAccountWrites(

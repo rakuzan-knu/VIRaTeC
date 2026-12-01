@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   isRecordResource,
@@ -34,8 +34,7 @@ const MAX_REBASE_ATTEMPTS = 2;
 
 interface AutosaveContext {
   queryClient: QueryClient;
-  t: SiteEditorMessages;
-  locale: Locale;
+  getMessages: () => { t: SiteEditorMessages; locale: Locale };
 }
 
 const ENTRY_PREFIX = 'entry:';
@@ -54,7 +53,7 @@ const parseRecordKey = (draftKey: string) => {
 const mapValues = <T, R>(source: Record<string, T>, map: (value: T) => R) =>
   Object.fromEntries(Object.entries(source).map(([key, value]) => [key, map(value)]));
 
-function createAutosave({ queryClient, t, locale }: AutosaveContext) {
+function createAutosave({ queryClient, getMessages }: AutosaveContext) {
   const timers = new Map<string, ReturnType<typeof setTimeout>>();
   const chains = new Map<string, Promise<void>>();
   let isWriting = false;
@@ -122,6 +121,7 @@ function createAutosave({ queryClient, t, locale }: AutosaveContext) {
     }
 
     setStatus(key, 'saving');
+    const { t, locale } = getMessages();
     const fields = normalizeFields(draft.fields);
     let before: ContentEntryDto;
     let saved: ContentEntryDto;
@@ -204,6 +204,7 @@ function createAutosave({ queryClient, t, locale }: AutosaveContext) {
     }
 
     setStatus(key, 'saving');
+    const { t, locale } = getMessages();
     const data = normalizeRecordData(resource, draft.data);
     const label = `${t.records.resource[resource]}: ${recordLabel(resource, data, locale)}`;
     let before: RecordDto;
@@ -256,10 +257,12 @@ function createAutosave({ queryClient, t, locale }: AutosaveContext) {
     if (!parsed || !draft) return;
     const latest = await fetchRecord(parsed.resource, parsed.key);
     queryClient.setQueryData(editorKeys.record(parsed.resource, parsed.key), latest);
+    const latestDraft = store().recordDrafts[draftKey];
+    if (!latestDraft) return;
     const { merged, hasConflict } = rebaseDraft<RecordData>(
       latest.data,
-      draft.base,
-      draft.data,
+      latestDraft.base,
+      latestDraft.data,
       keepMine,
     );
     if (hasConflict) {
@@ -386,9 +389,14 @@ export function useAutosave() {
   const queryClient = useQueryClient();
   const t = useSiteEditorMessages();
   const locale = useLocale();
+  const messagesRef = useRef({ t, locale });
+  messagesRef.current = { t, locale };
 
   useEffect(() => {
-    const autosave = createAutosave({ queryClient, t, locale });
+    const autosave = createAutosave({
+      queryClient,
+      getMessages: () => messagesRef.current,
+    });
     setActiveAutosave(autosave);
     syncPreview();
     const unsubscribe = useSiteEditorStore.subscribe((state, previous) => {
@@ -415,5 +423,5 @@ export function useAutosave() {
       void autosave.flush().finally(autosave.dispose);
       setActiveAutosave(null, autosave);
     };
-  }, [queryClient, t, locale]);
+  }, [queryClient]);
 }

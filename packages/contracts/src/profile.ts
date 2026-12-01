@@ -1,5 +1,14 @@
 import { z } from 'zod';
-import { LanguageLevel, OpenToOption, ProfileVisibility, StudyLevel } from './enums.js';
+import {
+  FacultyDivision,
+  LanguageLevel,
+  OpenToOption,
+  ProfileVisibility,
+  ProjectStatus,
+  SavedItemKind,
+  StudyLevel,
+  UserRole,
+} from './enums.js';
 
 export const PROFILE_LINK_KEYS = [
   'orcid',
@@ -46,7 +55,11 @@ const LINK_NORMALIZERS: Record<ProfileLinkKey, (value: string) => string | null>
   },
   googleScholar: (value) => {
     const url = parseHttpUrl(value);
-    if (!url || !/^scholar\.google\.[a-z.]+$/.test(url.hostname)) return null;
+    if (
+      !url ||
+      !/^scholar\.google\.(?:com|co\.[a-z]{2}|com\.[a-z]{2}|[a-z]{2})$/.test(url.hostname)
+    )
+      return null;
     url.protocol = 'https:';
     return url.toString();
   },
@@ -148,8 +161,8 @@ export const PublicProfileSchema = z.object({
   name: z.string(),
   email: z.string().email().nullable(),
   avatarUrl: z.string().nullable(),
-  role: z.string(),
-  faculty: z.string(),
+  role: z.nativeEnum(UserRole),
+  faculty: z.nativeEnum(FacultyDivision),
   department: z.string().nullable(),
   bio: z.string().nullable(),
   skills: z.array(z.string()),
@@ -163,7 +176,9 @@ export const PublicProfileSchema = z.object({
   visibility: z.nativeEnum(ProfileVisibility),
   createdAt: z.string(),
   isOwner: z.boolean(),
-  projects: z.array(z.object({ id: z.string(), title: z.string(), status: z.string() })),
+  projects: z.array(
+    z.object({ id: z.string(), title: z.string(), status: z.nativeEnum(ProjectStatus) }),
+  ),
   papers: z.array(
     z.object({
       id: z.string(),
@@ -191,17 +206,19 @@ export type SessionDto = z.infer<typeof SessionSchema>;
 export const SAVED_ITEMS_MAX = 200;
 
 export const SavedItemRequestSchema = z.object({
-  kind: z.enum(['PUBLICATION', 'PROJECT']),
+  kind: z.nativeEnum(SavedItemKind),
   refId: z.string().min(1).max(120),
 });
 
 export type SavedItemRequestDto = z.infer<typeof SavedItemRequestSchema>;
 
 export const SavedItemSchema = z.object({
-  kind: z.enum(['PUBLICATION', 'PROJECT']),
+  kind: z.nativeEnum(SavedItemKind),
   refId: z.string(),
   createdAt: z.string(),
-  project: z.object({ id: z.string(), title: z.string(), status: z.string() }).nullable(),
+  project: z
+    .object({ id: z.string(), title: z.string(), status: z.nativeEnum(ProjectStatus) })
+    .nullable(),
 });
 
 export type SavedItemDto = z.infer<typeof SavedItemSchema>;

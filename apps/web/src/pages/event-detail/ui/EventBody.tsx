@@ -10,6 +10,7 @@ import { useSessionStore } from '@/entities/session';
 import { JoinMeetingPanel } from '@/features/join-event';
 import { EventRegistrationButton } from '@/features/register-for-event';
 import { useLocale } from '@/shared/i18n';
+import { safeHref } from '@/shared/lib/safeHref';
 import { FactsCard, type Fact } from '@/shared/ui/facts-card';
 import { ButtonArrow, linkButtonClassName } from '@/shared/ui/link-button';
 import { PageSection } from '@/shared/ui/page-section';
@@ -26,6 +27,7 @@ export function EventBody({ event }: { event: LocalizedEvent }) {
   const paragraphs = event.description.split(/\n{2,}/).filter(Boolean);
   const platform = event.meetingPlatform ? MEETING_PLATFORM_NAMES[event.meetingPlatform] : null;
   const isActive = phase === 'upcoming' || phase === 'live';
+  const registrationHref = safeHref(event.registrationLink);
 
   const facts: Fact[] = [
     { label: t.date, value: formatEventDateTime(event, locale) },
@@ -71,9 +73,9 @@ export function EventBody({ event }: { event: LocalizedEvent }) {
           <div className="flex flex-col gap-4">
             <JoinMeetingPanel event={event} />
             {isActive && !event.registrationLink && <EventRegistrationButton eventId={event.id} />}
-            {isActive && event.registrationLink && (
+            {isActive && registrationHref && (
               <a
-                href={event.registrationLink}
+                href={registrationHref}
                 target="_blank"
                 rel="noopener noreferrer"
                 className={linkButtonClassName({

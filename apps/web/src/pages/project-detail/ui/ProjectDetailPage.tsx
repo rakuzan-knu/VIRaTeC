@@ -24,6 +24,7 @@ import { SiteHeader } from '@/widgets/site-header';
 import { PageLayout } from '@/widgets/page-layout';
 import { SiteFooter } from '@/widgets/site-footer';
 import { useSeo } from '@/shared/lib';
+import { safeHref } from '@/shared/lib/safeHref';
 import { defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';
 
 const PROJECT_DETAIL_MESSAGES = defineMessages({
@@ -170,6 +171,8 @@ function ProjectBody({ project }: { project: Project }) {
     },
   ].filter((fact) => fact.value.length > 0);
   const paragraphs = project.description.split(/\n{2,}/).filter(Boolean);
+  const demoHref = safeHref(project.demoUrl);
+  const repositoryHref = safeHref(project.repositoryUrl);
 
   return (
     <PageSection containerClassName="lg:flex-row lg:items-start lg:gap-16">
@@ -201,9 +204,9 @@ function ProjectBody({ project }: { project: Project }) {
             <LinkButton to={ROUTES.OPPORTUNITIES} className="w-full">
               {t.joinProject}
             </LinkButton>
-            {project.demoUrl && (
+            {demoHref && (
               <a
-                href={project.demoUrl}
+                href={demoHref}
                 target="_blank"
                 rel="noreferrer"
                 className={linkButtonClassName({ variant: 'secondary', className: 'w-full' })}
@@ -212,9 +215,9 @@ function ProjectBody({ project }: { project: Project }) {
                 <ButtonArrow />
               </a>
             )}
-            {project.repositoryUrl && (
+            {repositoryHref && (
               <a
-                href={project.repositoryUrl}
+                href={repositoryHref}
                 target="_blank"
                 rel="noreferrer"
                 className={linkButtonClassName({ variant: 'secondary', className: 'w-full' })}

@@ -105,17 +105,24 @@ export class AuthService {
       throw new ConflictException('User with this email already exists');
     }
 
-    const user = await this.prisma.user.create({
-      data: {
-        email: dto.email.toLowerCase(),
-        passwordHash,
-        name: dto.name,
-        role: dto.role,
-        faculty: dto.faculty,
-        department: dto.department,
-        ...termsAcceptance(),
-      },
-    });
+    const user = await this.prisma.user
+      .create({
+        data: {
+          email: dto.email.toLowerCase(),
+          passwordHash,
+          name: dto.name,
+          role: dto.role,
+          faculty: dto.faculty,
+          department: dto.department,
+          ...termsAcceptance(),
+        },
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+          throw new ConflictException('User with this email already exists');
+        }
+        throw error;
+      });
 
     await this.emailVerification?.sendAfterRegistration(user);
     const tokens = await this.generateTokens(user, client);
@@ -379,12 +386,20 @@ export class AuthService {
     )
       return null;
 
-    const [claimed] = await this.prisma.$transaction([
-      ...claimUnverifiedAccountWrites(this.prisma, existing.id, {
-        googleId: payload.sub,
-        passwordHash: null,
-      }),
-    ]);
+    let claimed: User;
+    try {
+      [claimed] = await this.prisma.$transaction([
+        ...claimUnverifiedAccountWrites(this.prisma, existing.id, {
+          googleId: payload.sub,
+          passwordHash: null,
+        }),
+      ]);
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        return null;
+      }
+      throw error;
+    }
     void this.audit?.record({
       action: 'auth.unverified_account_claimed',
       actorId: existing.id,
@@ -418,6 +433,13 @@ export class AuthService {
     return { ...payload, email: payload.email };
   }
 
+  private runInTransaction<T>(fn: (tx: Prisma.TransactionClient) => Promise<T>): Promise<T> {
+    if (typeof this.prisma.$transaction === 'function') {
+      return this.prisma.$transaction(fn);
+    }
+    return fn(this.prisma);
+  }
+
   async refreshToken(refreshToken: string, client: ClientContext = {}) {
     const tokenRecord = await this.prisma.refreshToken.findUnique({
       where: { token: sha256Hex(refreshToken) },
@@ -444,15 +466,38 @@ export class AuthService {
     if (tokenRecord.user.isBlocked) {
       throw new ForbiddenException('This account has been suspended');
     }
-    const { count } = await this.prisma.refreshToken.updateMany({
-      where: { id: tokenRecord.id, revoked: false },
-      data: { revoked: true },
-    });
-    if (count === 0) {
-      await this.prisma.refreshToken.updateMany({
-        where: { userId: tokenRecord.userId, sessionId: tokenRecord.sessionId, revoked: false },
+
+    const user = tokenRecord.user;
+    const tokens = await this.runInTransaction(async (tx) => {
+      if (typeof tx.$queryRaw === 'function') {
+        await tx.$queryRaw`SELECT "id" FROM "refresh_tokens" WHERE "id" = ${tokenRecord.id} FOR UPDATE`;
+      }
+      const { count } = await tx.refreshToken.updateMany({
+        where: { id: tokenRecord.id, revoked: false },
         data: { revoked: true },
       });
+      if (count === 0) {
+        await tx.refreshToken.updateMany({
+          where: { userId: tokenRecord.userId, sessionId: tokenRecord.sessionId, revoked: false },
+          data: { revoked: true },
+        });
+        return null;
+      }
+
+      return this.generateTokens(
+        user,
+        client,
+        tokenRecord.sessionId,
+        {
+          mfaVerifiedAt: tokenRecord.mfaVerifiedAt,
+          elevatedUntil: tokenRecord.elevatedUntil,
+          publishElevatedUntil: tokenRecord.publishElevatedUntil,
+        },
+        tx,
+      );
+    });
+
+    if (!tokens) {
       void this.audit?.record({
         action: 'auth.refresh_reuse',
         actorId: tokenRecord.userId,
@@ -462,12 +507,6 @@ export class AuthService {
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
-    const user = tokenRecord.user;
-    const tokens = await this.generateTokens(user, client, tokenRecord.sessionId, {
-      mfaVerifiedAt: tokenRecord.mfaVerifiedAt,
-      elevatedUntil: tokenRecord.elevatedUntil,
-      publishElevatedUntil: tokenRecord.publishElevatedUntil,
-    });
     return {
       user: toAccount(user),
       ...tokens,
@@ -479,6 +518,7 @@ export class AuthService {
     client: ClientContext = {},
     sessionId: string = randomUUID(),
     carry: SessionCarry = {},
+    tx: Prisma.TransactionClient = this.prisma,
   ) {
     const { id: userId, email, role, faculty } = user;
     const payload = { sub: userId, email, role, faculty, sid: sessionId };
@@ -504,9 +544,7 @@ export class AuthService {
     const expiresAt = new Date(Date.now() + refreshTtlMs);
 
     try {
-      // Lock the same user row that recovery changes before inserting the session.
-      // A sign-in which started with old credentials cannot outlive recovery.
-      await this.prisma.user.update({
+      await tx.user.update({
         where: {
           id: userId,
           passwordHash: user.passwordHash,
@@ -653,11 +691,17 @@ export class AuthService {
         }
         throw error;
       });
+    const currentSession = sessionId
+      ? await this.prisma.refreshToken.findFirst({
+          where: { userId, sessionId, revoked: false },
+          select: { mfaVerifiedAt: true },
+        })
+      : null;
     await this.sessions.revokeAll(userId);
     await this.securityMail?.passwordChanged(updated.email);
 
     const tokens = await this.generateTokens(updated, client, sessionId, {
-      mfaVerifiedAt: user.twoFactorEnabled ? new Date() : null,
+      mfaVerifiedAt: currentSession?.mfaVerifiedAt ?? null,
     });
     return {
       user: toAccount(updated),

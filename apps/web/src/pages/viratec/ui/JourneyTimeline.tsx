@@ -31,6 +31,7 @@ function useScrollProgress(
     const update = () => {
       frame = 0;
       const rect = track.getBoundingClientRect();
+      if (rect.height <= 0) return;
       const anchor = window.innerHeight * 0.6;
       const progress = Math.min(Math.max((anchor - rect.top) / rect.height, 0), 1);
       bar.style.transform = `scaleY(${progress})`;

@@ -1,4 +1,5 @@
 import { ROUTES } from '@/shared/config/routes';
+import { safeHref } from '@/shared/lib/safeHref';
 import { LinkButton, linkButtonClassName } from '@/shared/ui/link-button';
 
 export interface OpportunityCardData {
@@ -13,6 +14,8 @@ export interface OpportunityCardData {
 const ACTION_CLASS = 'mt-auto self-start';
 
 export function OpportunityCard({ opportunity }: { opportunity: OpportunityCardData }) {
+  const href = safeHref(opportunity.href);
+
   return (
     <article className="flex h-full flex-col gap-4 rounded-[24px] border border-white/10 bg-white/[0.035] p-6 lg:min-h-[267px] lg:rounded-[28px] lg:p-8">
       <p className="text-[13px] text-viratec-subtle">{opportunity.meta}</p>
@@ -22,9 +25,9 @@ export function OpportunityCard({ opportunity }: { opportunity: OpportunityCardD
       <p className="text-[15px] leading-[22px] text-viratec-muted lg:text-base lg:leading-6">
         {opportunity.description}
       </p>
-      {opportunity.href ? (
+      {href ? (
         <a
-          href={opportunity.href}
+          href={href}
           className={linkButtonClassName({
             variant: 'secondary',
             size: 'md',

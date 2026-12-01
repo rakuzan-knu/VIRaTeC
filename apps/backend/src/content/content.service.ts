@@ -11,6 +11,7 @@ const INCLUDE_DEPTH = 4;
 const CACHE_TTL_MS = 60 * 60_000;
 const REVISION_TTL_MS = 5_000;
 const CACHE_STATE_ID = 1;
+const DELETED_CHANGES_LIMIT = 500;
 const ENTRY_KEY_PREFIX = 'entry:';
 const JSON_PATH_MARKER = '#';
 const isEmptyValue = (value: unknown) => value === undefined || value === null || value === '';
@@ -88,6 +89,7 @@ export class ContentService {
       this.prisma.contentChange.findMany({
         where: { resourceType: ContentResourceType.ENTRY, isDeleted: true },
         select: { resourceId: true },
+        take: DELETED_CHANGES_LIMIT,
       }),
     ]);
     if (deleted.length === 0) return response;
@@ -179,6 +181,7 @@ export class ContentService {
       const fields = entry?.fields as Record<string, Record<string, unknown>> | undefined;
       if (!fields) continue;
       const [fieldId, jsonPath] = row.path.split(JSON_PATH_MARKER);
+      if (!fieldId || UNSAFE_PATH_KEYS.has(fieldId)) continue;
       if (jsonPath === undefined) {
         const field = (fields[fieldId] ??= {});
         if (isEmptyValue(field[code])) field[code] = row.value;

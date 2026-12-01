@@ -1,10 +1,10 @@
 backend:
   - changed-files:
-      - any-glob-to-any-file: backend/**/*
+      - any-glob-to-any-file: apps/backend/**/*
 
 frontend:
   - changed-files:
-      - any-glob-to-any-file: frontend/**/*
+      - any-glob-to-any-file: apps/web/**/*
 
 infra:
   - changed-files:
@@ -21,11 +21,11 @@ docs:
 deps:
   - changed-files:
       - any-glob-to-any-file: '**/package.json'
-      - any-glob-to-any-file: '**/package-lock.json'
+      - any-glob-to-any-file: 'pnpm-lock.yaml'
 
 database:
   - changed-files:
-      - any-glob-to-any-file: 'backend/prisma/**/*'
+      - any-glob-to-any-file: 'apps/backend/prisma/**/*'
 
 ci:
   - changed-files:

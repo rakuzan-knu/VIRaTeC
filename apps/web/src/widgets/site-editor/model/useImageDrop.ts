@@ -39,11 +39,11 @@ export function useImageDrop(enabled: boolean) {
   const [target, setTarget] = useState<DropTarget | null>(null);
   const [isUploading, setUploading] = useState(false);
   const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const uploadIdRef = useRef(0);
 
   const applyAsset = async ({ address }: DropTarget, asset: ContentAssetDto) => {
     const { entryId, contentTypeId, fieldId } = address;
     const resource = recordResourceOf(contentTypeId);
-    const store = useSiteEditorStore.getState();
     if (resource) {
       const url = absoluteImageUrl(asset.url);
       if (!imageRecordSchema(resource, fieldId)?.safeParse(url).success) throw new Error('url');
@@ -51,6 +51,7 @@ export function useImageDrop(enabled: boolean) {
         queryKey: editorKeys.record(resource, entryId),
         queryFn: () => fetchRecord(resource, entryId),
       });
+      const store = useSiteEditorStore.getState();
       const draftKey = recordDraftKey(resource, entryId);
       const current = store.recordDrafts[draftKey];
       store.setRecordDraft(draftKey, {
@@ -64,6 +65,7 @@ export function useImageDrop(enabled: boolean) {
       queryKey: editorKeys.entry(entryId),
       queryFn: () => fetchEditorEntry(entryId),
     });
+    const store = useSiteEditorStore.getState();
     const current = store.drafts[entryId];
     store.setDraft(entryId, {
       version: current?.version ?? loaded.version,
@@ -93,6 +95,7 @@ export function useImageDrop(enabled: boolean) {
       setTarget(null);
       return;
     }
+    const uploadId = ++uploadIdRef.current;
     const objectUrl = URL.createObjectURL(file);
     setTarget(dropTarget);
     setPreviewUrl(objectUrl);
@@ -109,9 +112,11 @@ export function useImageDrop(enabled: boolean) {
     } catch {
       announce(t.drop.failed);
     } finally {
-      setUploading(false);
-      setTarget(null);
-      setPreviewUrl(null);
+      if (uploadIdRef.current === uploadId) {
+        setUploading(false);
+        setTarget(null);
+        setPreviewUrl(null);
+      }
       URL.revokeObjectURL(objectUrl);
     }
   };

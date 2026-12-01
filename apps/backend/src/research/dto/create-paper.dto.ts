@@ -61,7 +61,7 @@ export class CreatePaperDto {
   doi?: string;
 
   @ApiProperty({ example: 'https://storage.viratec.knu.ua/docs/paper.pdf', required: false })
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(PAPER_LIMITS.urlMax)
   @IsOptional()
   fileUrl?: string;

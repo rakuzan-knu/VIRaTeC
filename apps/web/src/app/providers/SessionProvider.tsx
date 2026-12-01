@@ -15,8 +15,10 @@ export function SessionProvider({ children }: SessionProviderProps) {
   useEffect(
     () =>
       useSessionStore.subscribe((next, previous) => {
-        if (next.user?.id !== previous.user?.id || (previous.hasSession && !next.hasSession)) {
-          // Clear synchronously, before the next account can render cached private data.
+        if (
+          (previous.user?.id !== undefined && next.user?.id !== previous.user?.id) ||
+          (previous.hasSession && !next.hasSession)
+        ) {
           queryClient.clear();
         }
       }),

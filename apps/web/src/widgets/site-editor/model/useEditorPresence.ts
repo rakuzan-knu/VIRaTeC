@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { PRESENCE_LIMITS, type EditorPresenceDto } from '@viratec/contracts';
 import { updatePresence } from '../api/editorApi';
@@ -22,10 +22,25 @@ export function useEditorPresence(resourceKey: string | null) {
     retry: false,
   });
 
+  const activeResourceRef = useRef<string | null>(null);
+
   useEffect(() => {
-    if (!resourceKey) return;
-    return releasePresence;
+    const previous = activeResourceRef.current;
+    activeResourceRef.current = resourceKey;
+    if (previous !== null && resourceKey === null) {
+      releasePresence();
+    }
   }, [resourceKey]);
+
+  useEffect(
+    () => () => {
+      if (activeResourceRef.current !== null) {
+        activeResourceRef.current = null;
+        releasePresence();
+      }
+    },
+    [],
+  );
 
   const others = (resourceKey && query.data) || NO_PRESENCE;
   const names = [...new Map(others.map((item) => [item.userId, item.name])).values()];

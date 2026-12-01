@@ -1,5 +1,6 @@
 import type { Locale } from '../../../src/shared/i18n/model/types.ts';
 import { ROUTES } from '../../../src/shared/config/routes.ts';
+import { safeHref } from '../../../src/shared/lib/safeHref.ts';
 import {
   URL_VALIDATION,
   entryField,
@@ -179,7 +180,16 @@ export const readLinkTarget = (
     });
     return undefined;
   }
-  if (url) return { href: url };
+  if (url) {
+    const sanitized = safeHref(url);
+    if (sanitized) return { href: sanitized };
+    context.diagnostics.report(`${label} link: unsafe external URL ${url}`, {
+      kind: 'invalid',
+      target: entryTarget(entry, 'url'),
+      value: url,
+    });
+    return undefined;
+  }
   context.diagnostics.report(`${label} link: has neither a site page nor an external URL`, {
     kind: 'linkNoTarget',
     target: entryTarget(entry, 'route'),

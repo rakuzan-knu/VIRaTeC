@@ -25,7 +25,7 @@ interface ChangeRow {
   createdAt: Date;
 }
 
-const actor = { id: 'editor-1' };
+const actor = { id: 'editor-1', staffRole: 'ADMIN', permissions: ['CONTENT_EDIT'] };
 const client = { ip: '127.0.0.1', userAgent: 'test' };
 const projectData = { status: 'IDEA', translations: { en: { title: 'Campus' } } };
 
@@ -64,6 +64,7 @@ const setup = () => {
     contentChange: {
       findMany: async () => changes,
       delete: async () => undefined,
+      deleteMany: async () => ({ count: 1 }),
     },
   };
   const contentful = {

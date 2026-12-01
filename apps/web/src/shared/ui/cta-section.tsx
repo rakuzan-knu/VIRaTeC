@@ -1,4 +1,5 @@
 import { cn } from '@/shared/lib';
+import { safeHref } from '@/shared/lib/safeHref';
 import { ButtonArrow, LinkButton, linkButtonClassName } from './link-button';
 import type { SectionTone } from './page-section';
 
@@ -31,6 +32,7 @@ export function CtaSection({
 }: CtaSectionProps) {
   const buttonClass = 'relative w-full lg:w-auto lg:shrink-0';
   const buttonVariant = 'primary';
+  const href = safeHref(action.href);
 
   return (
     <section className={cn(TONE_CLASS[tone], className)}>
@@ -73,9 +75,9 @@ export function CtaSection({
               {description}
             </p>
           </div>
-          {action.href ? (
+          {href ? (
             <a
-              href={action.href}
+              href={href}
               className={linkButtonClassName({ variant: buttonVariant, className: buttonClass })}
             >
               {action.label}

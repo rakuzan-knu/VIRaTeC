@@ -455,7 +455,7 @@ export function useGlobeAnimation({
       pointersRef.current.set(event.pointerId, { x: event.clientX, y: event.clientY });
     }
     const distance = pinchDistance();
-    if (motion.pinch && distance !== null) {
+    if (motion.pinch && motion.pinch.distance > 0 && distance !== null) {
       const zoom = motion.pinch.zoom * (distance / motion.pinch.distance);
       motion.view.zoom = clamp(zoom, 1, MAX_ZOOM);
       return;

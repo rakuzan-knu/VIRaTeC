@@ -8,7 +8,7 @@ export class PresenceService {
   constructor(private prisma: PrismaService) {}
 
   async heartbeat(userId: string, dto: UpdatePresenceDto): Promise<EditorPresenceDto[]> {
-    const keys = [...new Set(dto.resourceKeys)];
+    const keys = [...new Set(dto.resourceKeys)].sort();
     const now = new Date();
     await this.prisma.$transaction([
       this.prisma.editorPresence.deleteMany({ where: { userId, resourceKey: { notIn: keys } } }),

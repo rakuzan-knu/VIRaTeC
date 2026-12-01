@@ -92,7 +92,7 @@ export class EmailChangeService {
     if (taken) throw emailTaken();
 
     const token = randomToken();
-    const [, , updated] = await this.prisma.$transaction([
+    const [, createdToken, updated] = await this.prisma.$transaction([
       this.prisma.emailToken.deleteMany({
         where: { userId, purpose: EmailTokenPurpose.CHANGE_EMAIL },
       }),
@@ -107,12 +107,25 @@ export class EmailChangeService {
       this.prisma.user.update({ where: { id: userId }, data: { pendingEmail: newEmail } }),
     ]);
 
-    await this.mail.send({
-      to: newEmail,
-      ...confirmationMessage(
-        this.mail.buildLink(VERIFY_EMAIL_PATH, { token, type: EMAIL_CHANGE_LINK_TYPE }),
-      ),
-    });
+    try {
+      await this.mail.send({
+        to: newEmail,
+        ...confirmationMessage(
+          this.mail.buildLink(VERIFY_EMAIL_PATH, { token, type: EMAIL_CHANGE_LINK_TYPE }),
+        ),
+      });
+    } catch (error: unknown) {
+      await this.prisma.$transaction([
+        this.prisma.user.updateMany({
+          where: { id: userId, pendingEmail: newEmail },
+          data: { pendingEmail: null },
+        }),
+        this.prisma.emailToken.deleteMany({
+          where: { id: createdToken.id },
+        }),
+      ]);
+      throw error;
+    }
     await this.securityMail.emailChangeRequested(user.email, newEmail);
     await this.audit.record({ action: 'auth.email_change_requested', actorId: userId, client });
     return toAccount(updated);

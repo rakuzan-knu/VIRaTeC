@@ -1,4 +1,4 @@
-import { useEffect, useId } from 'react';
+import { useEffect, useId, useRef } from 'react';
 import { EditorContent, useEditor } from '@tiptap/react';
 import StarterKit from '@tiptap/starter-kit';
 import Image from '@tiptap/extension-image';
@@ -54,6 +54,8 @@ export function ArticleEditor({
   onChange,
 }: ArticleEditorProps) {
   const hintId = useId();
+  const onChangeRef = useRef(onChange);
+  onChangeRef.current = onChange;
   const blocks = toArticleBlocks(value);
   const editor = useEditor({
     extensions: EXTENSIONS,
@@ -71,7 +73,7 @@ export function ArticleEditor({
       },
       transformPastedHTML: cleanPastedHtml,
     },
-    onUpdate: ({ editor: current }) => onChange(docToBlocks(current.getJSON())),
+    onUpdate: ({ editor: current }) => onChangeRef.current(docToBlocks(current.getJSON())),
   });
 
   const valueKey = JSON.stringify(blocks);

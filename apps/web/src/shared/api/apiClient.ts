@@ -129,7 +129,8 @@ class ApiClient {
         cache,
         signal,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
       throw new ApiError(NETWORK_ERROR_STATUS, 'Network request failed');
     }
 

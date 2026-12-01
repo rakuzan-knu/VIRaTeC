@@ -53,6 +53,7 @@ export const recordResourceOfChange = (change: ContentChange) =>
   RESOURCE_BY_TYPE[change.resourceType] ?? null;
 
 const UUID_PATTERN = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const DRAFTS_LIST_LIMIT = 500;
 
 interface PublishedRecord {
   data: RecordData;
@@ -201,6 +202,7 @@ export class RecordEditorService {
     const changes = await this.prisma.contentChange.findMany({
       where: { resourceType: { in: Object.values(RECORD_RESOURCE_TYPES) } },
       orderBy: { createdAt: 'asc' },
+      take: DRAFTS_LIST_LIMIT,
     });
     return changes.flatMap((change) => {
       const resource = recordResourceOfChange(change);
@@ -229,7 +231,7 @@ export class RecordEditorService {
       key,
       data: draft ?? published?.data ?? {},
       published: published?.data ?? null,
-      updatedAt: published?.updatedAt.toISOString() ?? null,
+      updatedAt: (change?.updatedAt ?? published?.updatedAt)?.toISOString() ?? null,
       hasDraft: Boolean(change),
       isNew: change?.isNew ?? false,
       isDeleted: change?.isDeleted ?? false,
@@ -253,7 +255,8 @@ export class RecordEditorService {
     if (resource === 'publication' && data.slug !== key) {
       throw new BadRequestException('The address of a publication cannot change');
     }
-    if (published && !change && dto.baseUpdatedAt !== published.updatedAt.toISOString()) {
+    const expectedUpdatedAt = (change?.updatedAt ?? published?.updatedAt)?.toISOString() ?? null;
+    if (expectedUpdatedAt !== null && dto.baseUpdatedAt !== expectedUpdatedAt) {
       throw new ConflictException({
         message: 'The record was changed by someone else. Reload it and try again.',
         code: 'CONTENT_VERSION_CONFLICT',
@@ -262,7 +265,7 @@ export class RecordEditorService {
 
     const fieldIds = changedPaths(published?.data ?? null, data);
     if (published && fieldIds.length === 0) {
-      if (change) await this.prisma.contentChange.delete({ where: { id: change.id } });
+      if (change) await this.prisma.contentChange.deleteMany({ where: { id: change.id } });
       return this.getRecord(resource, key);
     }
 
@@ -321,18 +324,28 @@ export class RecordEditorService {
       }
     }
 
-    await this.prisma.contentChange.create({
-      data: {
-        resourceType: RECORD_RESOURCE_TYPES[resource],
-        resourceId: key,
-        contentTypeId: resource,
-        label: dto.label ?? null,
-        isNew: true,
-        fieldIds: changedPaths(null, data),
-        draft: data as Prisma.InputJsonObject,
-        actorId: actor.id,
-      },
-    });
+    try {
+      await this.prisma.contentChange.create({
+        data: {
+          resourceType: RECORD_RESOURCE_TYPES[resource],
+          resourceId: key,
+          contentTypeId: resource,
+          label: dto.label ?? null,
+          isNew: true,
+          fieldIds: changedPaths(null, data),
+          draft: data as Prisma.InputJsonObject,
+          actorId: actor.id,
+        },
+      });
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        throw new ConflictException({
+          message: 'A publication with this address already exists',
+          code: 'RECORD_EXISTS',
+        });
+      }
+      throw error;
+    }
     await this.audit.record({
       action: 'content.record_created',
       actorId: actor.id,

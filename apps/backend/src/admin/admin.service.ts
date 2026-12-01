@@ -266,14 +266,26 @@ export class AdminService {
     }
 
     const before = toAdminUser(target);
-    const updated = await this.prisma.user.update({
-      where: { id: targetId },
-      data: {
-        staffRole: StaffRole.ADMIN,
-        permissions: dto.permissions,
-        staffExpiresAt: expiresAt,
-      },
-    });
+    const updated = await this.prisma.user
+      .update({
+        where: {
+          id: targetId,
+          isBlocked: false,
+          emailVerifiedAt: { not: null },
+          staffRole: { not: StaffRole.OWNER },
+        },
+        data: {
+          staffRole: StaffRole.ADMIN,
+          permissions: dto.permissions,
+          staffExpiresAt: expiresAt,
+        },
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+          throw new ConflictException('The user state changed. Refresh and try again.');
+        }
+        throw error;
+      });
     const removed = before.permissions.filter(
       (permission) => !dto.permissions.includes(permission),
     );
@@ -323,12 +335,23 @@ export class AdminService {
     const target = await this.findTarget(targetId);
     this.assertCanManage(actor, target);
 
-    const updated = await this.prisma.user.update({
-      where: { id: targetId },
-      data: blocked
-        ? { isBlocked: true, staffRole: StaffRole.NONE, permissions: [], staffExpiresAt: null }
-        : { isBlocked: false },
-    });
+    const updated = await this.prisma.user
+      .update({
+        where: {
+          id: targetId,
+          staffRole:
+            actor.staffRole === StaffRole.OWNER ? { not: StaffRole.OWNER } : StaffRole.NONE,
+        },
+        data: blocked
+          ? { isBlocked: true, staffRole: StaffRole.NONE, permissions: [], staffExpiresAt: null }
+          : { isBlocked: false },
+      })
+      .catch((error: unknown) => {
+        if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+          throw new ConflictException('The user state changed. Refresh and try again.');
+        }
+        throw error;
+      });
     if (blocked) await this.revokeSessions(targetId);
     await this.audit.record({
       action: blocked ? 'admin.user_blocked' : 'admin.user_unblocked',
@@ -366,20 +389,33 @@ export class AdminService {
       throw new ConflictException('The new owner must enable two-factor authentication first');
     }
 
-    await this.prisma.$transaction([
-      this.prisma.user.update({
-        where: { id: actor.id },
-        data: {
-          staffRole: StaffRole.ADMIN,
-          permissions: Object.values(AdminPermission),
-          staffExpiresAt: null,
-        },
-      }),
-      this.prisma.user.update({
-        where: { id: targetId },
-        data: { staffRole: StaffRole.OWNER, permissions: [], staffExpiresAt: null },
-      }),
-    ]);
+    try {
+      await this.prisma.$transaction([
+        this.prisma.user.update({
+          where: { id: actor.id, staffRole: StaffRole.OWNER },
+          data: {
+            staffRole: StaffRole.ADMIN,
+            permissions: Object.values(AdminPermission),
+            staffExpiresAt: null,
+          },
+        }),
+        this.prisma.user.update({
+          where: {
+            id: targetId,
+            isBlocked: false,
+            twoFactorEnabled: true,
+            emailVerifiedAt: { not: null },
+            staffRole: { not: StaffRole.OWNER },
+          },
+          data: { staffRole: StaffRole.OWNER, permissions: [], staffExpiresAt: null },
+        }),
+      ]);
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw new ConflictException('Account state changed before ownership could be transferred');
+      }
+      throw error;
+    }
     await this.audit.record({
       action: 'admin.ownership_transferred',
       actorId: actor.id,

@@ -3,9 +3,13 @@ import { PublicationType } from './enums.js';
 import { CoverFocusSchema } from './projects.js';
 
 export const PublicationBlockSchema = z.discriminatedUnion('kind', [
-  z.object({ kind: z.literal('paragraph'), text: z.string() }),
-  z.object({ kind: z.literal('heading'), text: z.string() }),
-  z.object({ kind: z.literal('quote'), text: z.string(), author: z.string() }),
+  z.object({ kind: z.literal('paragraph'), text: z.string().max(10_000) }),
+  z.object({ kind: z.literal('heading'), text: z.string().max(500) }),
+  z.object({
+    kind: z.literal('quote'),
+    text: z.string().max(5000),
+    author: z.string().max(300),
+  }),
   z.object({
     kind: z.literal('list'),
     ordered: z.boolean(),
@@ -13,7 +17,11 @@ export const PublicationBlockSchema = z.discriminatedUnion('kind', [
   }),
   z.object({
     kind: z.literal('image'),
-    url: z.string().url().max(2048),
+    url: z
+      .string()
+      .url()
+      .max(2048)
+      .regex(/^https?:\/\//i),
     alt: z.string().max(300),
     caption: z.string().max(300),
   }),
@@ -22,22 +30,22 @@ export const PublicationBlockSchema = z.discriminatedUnion('kind', [
 export type PublicationBlockDto = z.infer<typeof PublicationBlockSchema>;
 
 export const PublicationDetailTextSchema = z.object({
-  heroTitle: z.string(),
-  heroAccent: z.string(),
-  lead: z.string(),
-  formatLabel: z.string(),
-  kindLabel: z.string(),
-  publishedOn: z.string(),
-  readTime: z.string(),
-  blocks: z.array(PublicationBlockSchema),
-  authors: z.string(),
-  sourceLabel: z.string(),
+  heroTitle: z.string().max(300),
+  heroAccent: z.string().max(300),
+  lead: z.string().max(2000),
+  formatLabel: z.string().max(120),
+  kindLabel: z.string().max(120),
+  publishedOn: z.string().max(120),
+  readTime: z.string().max(120),
+  blocks: z.array(PublicationBlockSchema).max(200),
+  authors: z.string().max(500),
+  sourceLabel: z.string().max(300),
 });
 
 export const PublicationTextSchema = z.object({
-  title: z.string(),
-  source: z.string(),
-  excerpt: z.string(),
+  title: z.string().max(300),
+  source: z.string().max(300),
+  excerpt: z.string().max(2000),
   coverAlt: z.string().max(300).optional(),
   detail: PublicationDetailTextSchema.optional(),
 });

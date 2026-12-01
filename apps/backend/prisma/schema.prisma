@@ -165,6 +165,8 @@ model User {
   editorPresence     EditorPresence[]
 
   @@index([createdAt])
+  @@index([visibility, isBlocked, emailVerifiedAt, createdAt])
+  @@index([staffRole])
   @@index([name(ops: raw("gin_trgm_ops"))], map: "users_name_trgm_idx", type: Gin)
   @@index([email(ops: raw("gin_trgm_ops"))], map: "users_email_trgm_idx", type: Gin)
   @@index([institution(ops: raw("gin_trgm_ops"))], map: "users_institution_trgm_idx", type: Gin)
@@ -172,6 +174,7 @@ model User {
   @@index([bio(ops: raw("gin_trgm_ops"))], map: "users_bio_trgm_idx", type: Gin)
   @@index([skills], type: Gin)
   @@index([openTo], type: Gin)
+  @@index([languages], type: Gin)
   @@map("users")
 }
 
@@ -299,6 +302,8 @@ model ContentChange {
   @@unique([resourceType, resourceId])
   @@index([actorId])
   @@index([updatedAt])
+  @@index([resourceType, isDeleted])
+  @@index([resourceType, createdAt])
   @@map("content_changes")
 }
 
@@ -388,6 +393,7 @@ model ResearchPaper {
 
   @@index([authorId])
   @@index([createdAt])
+  @@index([primaryFaculty, createdAt])
   @@map("research_papers")
 }
 
@@ -410,6 +416,7 @@ model Project {
 
   @@index([leadId])
   @@index([createdAt])
+  @@index([tags], type: Gin)
   @@map("projects")
 }
 
@@ -506,6 +513,7 @@ model Publication {
   updatedAt    DateTime        @updatedAt
 
   @@index([position])
+  @@index([type, position])
   @@map("publications")
 }
 
@@ -523,6 +531,7 @@ model CommunityPost {
 
   @@index([authorId])
   @@index([createdAt])
+  @@index([tags], type: Gin)
   @@map("community_posts")
 }
 

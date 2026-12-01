@@ -37,6 +37,11 @@ export interface AutoTranslateResult<T> {
   value: T;
   changed: boolean;
   failed: boolean;
+  commit?: () => Promise<void>;
+}
+
+export interface AutoTranslateOptions {
+  deferRemember?: boolean;
 }
 
 const TEXT_FIELD_TYPES = new Set(['Symbol', 'Text']);
@@ -156,6 +161,7 @@ export class AutoTranslateService {
     key: string,
     data: RecordData,
     actorId: string,
+    options?: AutoTranslateOptions,
   ): Promise<AutoTranslateResult<RecordData>> {
     const fields = RECORD_DEFINITIONS[resource].fields.filter(
       (field) => field.localized && (TEXT_RECORD_KINDS.has(field.kind) || field.kind === 'blocks'),
@@ -195,8 +201,16 @@ export class AutoTranslateService {
     for (const item of kept) {
       setPath(next, item.path.replace(LOCALE_PLACEHOLDER, item.locale), item.value);
     }
-    await this.remember(`record:${resource}:${key}`, slots, kept);
-    return { value: next, changed: true, failed: failedLocales.size > 0 };
+    const commit = () => this.remember(`record:${resource}:${key}`, slots, kept);
+    if (!options?.deferRemember) {
+      await commit();
+    }
+    return {
+      value: next,
+      changed: true,
+      failed: failedLocales.size > 0,
+      commit: options?.deferRemember ? commit : undefined,
+    };
   }
 
   async translateEntry(
@@ -206,6 +220,7 @@ export class AutoTranslateService {
     codes: ContentLocales,
     fields: ContentFields,
     actorId: string,
+    options?: AutoTranslateOptions,
   ): Promise<AutoTranslateResult<ContentFields>> {
     const type = contentTypeSchema.safeParse(contentType);
     const space = localesSchema.safeParse(availableLocales);
@@ -268,12 +283,18 @@ export class AutoTranslateService {
       }
       next[field.id] = { ...next[field.id], [codes.en]: json };
     }
-    await this.remember(
-      resourceKey,
-      [...slots, ...jsonSlots],
-      [...fieldResult.written, ...jsonResult.written],
-    );
-    return { value: next, changed: true, failed };
+    const allSlots = [...slots, ...jsonSlots];
+    const allWritten = [...fieldResult.written, ...jsonResult.written];
+    const commit = () => this.remember(resourceKey, allSlots, allWritten);
+    if (!options?.deferRemember) {
+      await commit();
+    }
+    return {
+      value: next,
+      changed: true,
+      failed,
+      commit: options?.deferRemember ? commit : undefined,
+    };
   }
 
   private async translateSlots(
