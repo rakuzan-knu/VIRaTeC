@@ -120,7 +120,7 @@ export type UploadAvatarRequestDto = z.infer<typeof UploadAvatarRequestSchema>;
 
 export const ChangePasswordRequestSchema = z.object({
   currentPassword: z.string().optional(),
-  newPassword: z.string().min(PROFILE_LIMITS.passwordMin),
+  newPassword: z.string().min(PROFILE_LIMITS.passwordMin).max(PROFILE_LIMITS.passwordMax),
 });
 
 export type ChangePasswordRequestDto = z.infer<typeof ChangePasswordRequestSchema>;
@@ -153,7 +153,7 @@ export type AcceptTermsRequestDto = z.infer<typeof AcceptTermsRequestSchema>;
 
 export const LoginRequestSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(6),
+  password: z.string().min(6).max(PROFILE_LIMITS.passwordMax),
 });
 
 export type LoginRequestDto = z.infer<typeof LoginRequestSchema>;
@@ -195,7 +195,7 @@ export type GoogleAuthRequestDto = z.infer<typeof GoogleAuthRequestSchema>;
 
 export const RegisterRequestSchema = z.object({
   email: z.string().email(),
-  password: z.string().min(8),
+  password: z.string().min(PROFILE_LIMITS.passwordMin).max(PROFILE_LIMITS.passwordMax),
   name: z.string().min(2),
   role: z.nativeEnum(UserRole).default(UserRole.STUDENT),
   faculty: z.nativeEnum(FacultyDivision).default(FacultyDivision.FIT),

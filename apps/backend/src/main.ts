@@ -155,6 +155,8 @@ async function bootstrap() {
   fastify.addHook('preValidation', rejectNullBytes);
   const allowedOrigins = process.env.CORS_ORIGIN
     ? process.env.CORS_ORIGIN.split(',')
+        .map((origin) => origin.trim())
+        .filter(Boolean)
     : ['http://localhost:5173', 'http://localhost:3000'];
 
   app.enableCors({

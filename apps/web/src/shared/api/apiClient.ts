@@ -28,6 +28,7 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 interface RequestOptions {
   retryOnUnauthorized?: boolean;
   cache?: RequestCache;
+  signal?: AbortSignal;
 }
 
 type UnauthorizedHandler = () => Promise<boolean>;
@@ -37,6 +38,7 @@ const CSRF_COOKIE_NAMES = ['__Host-vt_csrf', 'vt_csrf'];
 const CSRF_HEADER = 'X-CSRF-Token';
 
 const readCsrfCookie = (): string | null => {
+  if (typeof document === 'undefined') return null;
   const cookies = new Map(
     document.cookie
       .split(';')
@@ -109,7 +111,7 @@ class ApiClient {
     method: HttpMethod,
     endpoint: string,
     body: unknown,
-    { retryOnUnauthorized = true, cache }: RequestOptions,
+    { retryOnUnauthorized = true, cache, signal }: RequestOptions,
     retriedCsrf = false,
   ): Promise<T> {
     let res: Response;
@@ -120,6 +122,7 @@ class ApiClient {
         headers: await this.getHeaders(method, body !== undefined),
         body: body === undefined ? undefined : JSON.stringify(body),
         cache,
+        signal,
       });
     } catch {
       throw new ApiError(NETWORK_ERROR_STATUS, 'Network request failed');
@@ -132,7 +135,7 @@ class ApiClient {
           method,
           endpoint,
           body,
-          { retryOnUnauthorized: false, cache },
+          { retryOnUnauthorized: false, cache, signal },
           retriedCsrf,
         );
       }
@@ -155,7 +158,12 @@ class ApiClient {
       throw new ApiError(res.status, message, errData);
     }
 
-    const json: unknown = await res.json();
+    if (res.status === 204 || res.headers.get('content-length') === '0') {
+      return undefined as T;
+    }
+    const text = await res.text();
+    if (!text) return undefined as T;
+    const json: unknown = JSON.parse(text);
     return (isRecord(json) && json.data !== undefined ? json.data : json) as T;
   }
 

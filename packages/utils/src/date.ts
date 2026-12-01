@@ -1,5 +1,8 @@
 export function formatDateUkrainian(date: Date | string): string {
   const d = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) {
+    return '';
+  }
   return new Intl.DateTimeFormat('uk-UA', {
     day: 'numeric',
     month: 'long',
@@ -9,6 +12,9 @@ export function formatDateUkrainian(date: Date | string): string {
 
 export function formatDateTimeUkrainian(date: Date | string): string {
   const d = typeof date === 'string' ? new Date(date) : date;
+  if (Number.isNaN(d.getTime())) {
+    return '';
+  }
   return new Intl.DateTimeFormat('uk-UA', {
     day: 'numeric',
     month: 'short',
