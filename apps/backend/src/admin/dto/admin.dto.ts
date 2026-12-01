@@ -7,6 +7,7 @@ import {
   IsEnum,
   IsIn,
   IsInt,
+  Max,
   IsISO8601,
   IsOptional,
   IsString,
@@ -57,6 +58,7 @@ export class ListUsersQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(10000)
   page?: number;
 
   @ApiPropertyOptional({ description: 'Only administrators and the owner' })
@@ -72,6 +74,7 @@ export class AuditQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(10000)
   page?: number;
 
   @ApiPropertyOptional()

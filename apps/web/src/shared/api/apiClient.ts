@@ -39,13 +39,18 @@ const CSRF_HEADER = 'X-CSRF-Token';
 
 const readCsrfCookie = (): string | null => {
   if (typeof document === 'undefined') return null;
-  const cookies = new Map(
-    document.cookie
-      .split(';')
-      .map((part) => part.trim().split('='))
-      .filter((pair): pair is [string, string] => pair.length === 2)
-      .map(([name, value]) => [name, decodeURIComponent(value)]),
-  );
+  const cookies = new Map<string, string>();
+  for (const part of document.cookie.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    const raw = part.slice(idx + 1).trim();
+    try {
+      cookies.set(name, decodeURIComponent(raw));
+    } catch {
+      cookies.set(name, raw);
+    }
+  }
   for (const name of CSRF_COOKIE_NAMES) {
     const value = cookies.get(name);
     if (value) return value;
@@ -151,7 +156,13 @@ class ApiClient {
 
       if (res.status === 403 && !retriedCsrf && extractErrorCode(errData) === 'CSRF_INVALID') {
         await this.refreshCsrfToken();
-        return this.request<T>(method, endpoint, body, { retryOnUnauthorized, cache }, true);
+        return this.request<T>(
+          method,
+          endpoint,
+          body,
+          { retryOnUnauthorized, cache, signal },
+          true,
+        );
       }
 
       const message = extractMessage(errData) ?? `API Error: ${res.status} ${res.statusText}`;

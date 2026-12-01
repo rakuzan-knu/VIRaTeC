@@ -15,4 +15,8 @@ export class OptionalJwtAuthGuard extends AuthGuard('jwt') {
     if (!request.headers.authorization && !hasCookie) return true;
     return super.canActivate(context);
   }
+
+  handleRequest<TUser = unknown>(_err: unknown, user: TUser): TUser | undefined {
+    return user || undefined;
+  }
 }

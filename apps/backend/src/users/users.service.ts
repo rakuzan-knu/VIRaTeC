@@ -343,6 +343,16 @@ export class UsersService {
     await this.reauthentication.confirm(user, dto, client);
 
     await this.prisma.$transaction(async (tx) => {
+      if (user.staffRole === StaffRole.OWNER) {
+        const otherOwners = await tx.user.count({
+          where: { staffRole: StaffRole.OWNER, id: { not: userId } },
+        });
+        if (otherOwners === 0) {
+          throw new ConflictException(
+            'Transfer ownership to another administrator before deleting this account',
+          );
+        }
+      }
       await tx.communityPost.updateMany({
         where: { authorId: { not: userId }, likes: { some: { userId } } },
         data: { likesCount: { decrement: 1 } },

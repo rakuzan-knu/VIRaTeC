@@ -20,6 +20,7 @@ import {
 } from '@viratec/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../security/audit.service';
+import { detectImageType } from '../security/avatar-image';
 import type { ClientContext } from '../common/decorators/client-context.decorator';
 import type { AuthenticatedUser } from '../security/authenticated-user';
 import { AutoTranslateService } from './auto-translate.service';
@@ -353,6 +354,10 @@ export class ContentEditorService {
     const binary = Buffer.from(match[2], 'base64');
     if (binary.length === 0 || binary.length > CONTENT_EDITOR_LIMITS.maxAssetBytes) {
       throw new BadRequestException('The image is too large');
+    }
+    const detectedMime = detectImageType(binary);
+    if (!detectedMime || detectedMime !== mimeType) {
+      throw new BadRequestException('Upload a valid PNG, JPEG, or WebP image');
     }
 
     const locale = this.locales.en;

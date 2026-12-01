@@ -95,8 +95,12 @@ export class TwoFactorService {
     const step = verifyTotp(secret, code.trim(), null);
     if (step === null) throw new BadRequestException('The code is incorrect or expired');
 
-    await this.prisma.user.update({
-      where: { id: userId },
+    const enabled = await this.prisma.user.updateMany({
+      where: {
+        id: userId,
+        twoFactorEnabled: false,
+        twoFactorPendingSecret: user.twoFactorPendingSecret,
+      },
       data: {
         twoFactorEnabled: true,
         twoFactorSecret: user.twoFactorPendingSecret,
@@ -104,6 +108,9 @@ export class TwoFactorService {
         twoFactorLastStep: step,
       },
     });
+    if (enabled.count === 0) {
+      throw new ConflictException('Two-factor authentication is already enabled');
+    }
     const backupCodes = await this.replaceBackupCodes(userId);
     if (sessionId) {
       await this.prisma.refreshToken.updateMany({

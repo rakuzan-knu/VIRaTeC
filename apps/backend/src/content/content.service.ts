@@ -18,10 +18,14 @@ const isEmptyValue = (value: unknown) => value === undefined || value === null |
 const isRecord = (value: unknown): value is Record<string, unknown> =>
   typeof value === 'object' && value !== null && !Array.isArray(value);
 
+const UNSAFE_PATH_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 const readPath = (value: unknown, path: string): unknown => {
   let node: unknown = value;
   for (const key of path.split('.')) {
+    if (UNSAFE_PATH_KEYS.has(key)) return undefined;
     if (!isRecord(node) && !Array.isArray(node)) return undefined;
+    if (!Array.isArray(node) && !Object.hasOwn(node, key)) return undefined;
     node = (node as Record<string, unknown>)[key];
   }
   return node;

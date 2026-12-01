@@ -2,8 +2,30 @@ const REMOVED_SELECTOR =
   'style, script, meta, link, title, xml, iframe, object, embed, svg, math, form, input, textarea, select, button, template, base';
 const NORMAL_WEIGHT = /font-weight:\s*(normal|[1-4]00)/i;
 const BOLD_WEIGHT = /font-weight:\s*(bold|[6-9]00)/i;
-const UNSAFE_URI = /^\s*(?:javascript|vbscript|data):/i;
-const URL_ATTRS = ['href', 'src', 'action', 'formaction', 'xlink:href'];
+const SAFE_PROTOCOLS = new Set(['http:', 'https:', 'mailto:']);
+const URL_ATTRS = [
+  'href',
+  'src',
+  'action',
+  'formaction',
+  'xlink:href',
+  'srcdoc',
+  'poster',
+  'data',
+  'ping',
+];
+
+const isSafeUrl = (value: string): boolean => {
+  const trimmed = value.trim();
+  if (!trimmed) return true;
+  if (trimmed.startsWith('/') && !trimmed.startsWith('//')) return true;
+  try {
+    const parsed = new URL(trimmed, 'https://example.invalid');
+    return SAFE_PROTOCOLS.has(parsed.protocol);
+  } catch {
+    return false;
+  }
+};
 
 const unwrap = (element: Element) => element.replaceWith(...element.childNodes);
 
@@ -33,7 +55,7 @@ export const cleanPastedHtml = (html: string) => {
     for (const attr of Array.from(element.attributes)) {
       if (attr.name.toLowerCase().startsWith('on')) {
         element.removeAttribute(attr.name);
-      } else if (URL_ATTRS.includes(attr.name.toLowerCase()) && UNSAFE_URI.test(attr.value)) {
+      } else if (URL_ATTRS.includes(attr.name.toLowerCase()) && !isSafeUrl(attr.value)) {
         element.removeAttribute(attr.name);
       }
     }

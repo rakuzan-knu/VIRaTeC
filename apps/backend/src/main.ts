@@ -71,7 +71,8 @@ function hasSessionCookie(request: CsrfRequest) {
 }
 
 function readCsrfCookie(request: CsrfRequest) {
-  return request.cookies?.[cookieNames(true).csrf] ?? request.cookies?.[cookieNames(false).csrf];
+  const secure = process.env.NODE_ENV === 'production';
+  return request.cookies?.[cookieNames(secure).csrf];
 }
 
 async function verifyCsrf(request: CsrfRequest, reply: CsrfReply) {

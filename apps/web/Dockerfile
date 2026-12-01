@@ -24,20 +24,20 @@ RUN pnpm --filter @viratec/contracts build \
     && pnpm --filter @viratec/utils build \
     && pnpm --filter @viratec/web build
 
-# Stage 2: Production Nginx
-FROM nginx:1.27-alpine AS production
+# Stage 2: Production Nginx (unprivileged non-root)
+FROM nginxinc/nginx-unprivileged:1.27-alpine AS production
 
-RUN apk add --no-cache curl
-RUN rm -rf /usr/share/nginx/html/*
+USER root
+RUN apk add --no-cache curl && rm -rf /usr/share/nginx/html/*
+USER nginx
 
 COPY --from=builder /app/apps/web/dist /usr/share/nginx/html
 ENV CSP_CONNECT_SRC=""
-RUN rm -f /etc/nginx/conf.d/default.conf
 COPY apps/web/docker/default.conf.template apps/web/docker/security-headers.inc.template /etc/nginx/templates/
 
-EXPOSE 80
+EXPOSE 8080
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=5s --retries=3 \
-  CMD curl -f http://localhost/health || exit 1
+  CMD curl -f http://localhost:8080/health || exit 1
 
 CMD ["nginx", "-g", "daemon off;"]

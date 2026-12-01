@@ -257,13 +257,20 @@ export class AuthService {
       throw new UnauthorizedException('The sign-in attempt has expired. Sign in again.');
     }
 
-    await Promise.all([
-      this.prisma.mfaChallenge.update({
-        where: { id: challenge.id },
+    const [attemptUpdate] = await Promise.all([
+      this.prisma.mfaChallenge.updateMany({
+        where: {
+          id: challenge.id,
+          consumedAt: null,
+          attempts: { lt: MFA_CHALLENGE_MAX_ATTEMPTS },
+        },
         data: { attempts: { increment: 1 } },
       }),
       this.rateLimit?.consume(`mfa:login:${challenge.userId}`, RATE_LIMITS.mfaPerAccount),
     ]);
+    if (attemptUpdate.count === 0) {
+      throw new UnauthorizedException('The sign-in attempt has expired. Sign in again.');
+    }
 
     if (!this.twoFactor)
       throw new ServiceUnavailableException('Two-factor verification is unavailable');

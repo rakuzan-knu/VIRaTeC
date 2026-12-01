@@ -99,15 +99,19 @@ const rebuild = (source: unknown, texts: string[]): unknown => {
   });
 };
 
+const UNSAFE_PATH_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 const setPath = (target: Record<string, unknown>, path: string, value: unknown) => {
   const keys = path.split('.');
+  if (keys.some((key) => UNSAFE_PATH_KEYS.has(key))) return;
   let node = target;
   for (const key of keys.slice(0, -1)) {
-    const child = node[key];
+    const child = Object.hasOwn(node, key) ? node[key] : undefined;
     if (!isRecord(child) && !Array.isArray(child)) node[key] = {};
     node = node[key] as Record<string, unknown>;
   }
-  node[keys[keys.length - 1]] = value;
+  const leaf = keys[keys.length - 1];
+  if (leaf !== undefined) node[leaf] = value;
 };
 
 const JSON_PATH_SEPARATOR = '#';
@@ -129,9 +133,9 @@ const localizedMaps = (
     return value.flatMap((item, index) => localizedMaps(item, fieldId, [...path, String(index)]));
   }
   if (isRecord(value)) {
-    return Object.entries(value).flatMap(([key, item]) =>
-      localizedMaps(item, fieldId, [...path, key]),
-    );
+    return Object.entries(value)
+      .filter(([key]) => !UNSAFE_PATH_KEYS.has(key) && !key.includes('.'))
+      .flatMap(([key, item]) => localizedMaps(item, fieldId, [...path, key]));
   }
   return [];
 };
