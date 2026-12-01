@@ -449,6 +449,16 @@ export class AuthService {
       data: { revoked: true },
     });
     if (count === 0) {
+      await this.prisma.refreshToken.updateMany({
+        where: { userId: tokenRecord.userId, sessionId: tokenRecord.sessionId, revoked: false },
+        data: { revoked: true },
+      });
+      void this.audit?.record({
+        action: 'auth.refresh_reuse',
+        actorId: tokenRecord.userId,
+        metadata: { sessionId: tokenRecord.sessionId },
+        client,
+      });
       throw new UnauthorizedException('Invalid or expired refresh token');
     }
 
@@ -646,7 +656,9 @@ export class AuthService {
     await this.sessions.revokeAll(userId);
     await this.securityMail?.passwordChanged(updated.email);
 
-    const tokens = await this.generateTokens(updated, client, sessionId);
+    const tokens = await this.generateTokens(updated, client, sessionId, {
+      mfaVerifiedAt: user.twoFactorEnabled ? new Date() : null,
+    });
     return {
       user: toAccount(updated),
       ...tokens,

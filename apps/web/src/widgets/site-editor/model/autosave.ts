@@ -170,10 +170,12 @@ function createAutosave({ queryClient, t, locale }: AutosaveContext) {
     if (!draft) return;
     const latest = await fetchEditorEntry(id);
     queryClient.setQueryData(editorKeys.entry(id), latest);
+    const latestDraft = store().drafts[id];
+    if (!latestDraft) return;
     const { merged, hasConflict } = rebaseDraft<ContentFields>(
       latest.fields,
-      draft.base,
-      draft.fields,
+      latestDraft.base,
+      latestDraft.fields,
       keepMine,
     );
     if (hasConflict) {

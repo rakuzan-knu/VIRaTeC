@@ -266,6 +266,8 @@ model AuditLog {
 
   @@index([createdAt])
   @@index([actorId])
+  @@index([actorId, action])
+  @@index([targetId])
   @@index([action, createdAt])
   @@map("audit_logs")
 }
@@ -295,6 +297,7 @@ model ContentChange {
   updatedAt     DateTime            @updatedAt
 
   @@unique([resourceType, resourceId])
+  @@index([actorId])
   @@index([updatedAt])
   @@map("content_changes")
 }
@@ -324,6 +327,7 @@ model ContentRevision {
   actor         User?               @relation(fields: [actorId], references: [id], onDelete: SetNull)
   createdAt     DateTime            @default(now())
 
+  @@index([actorId])
   @@index([resourceType, resourceId, createdAt])
   @@map("content_revisions")
 }

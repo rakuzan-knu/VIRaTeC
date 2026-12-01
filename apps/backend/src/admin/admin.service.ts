@@ -252,6 +252,10 @@ export class AdminService {
       return this.revokeAccess(actor, targetId, client);
     }
 
+    if (target.isBlocked) {
+      throw new BadRequestException('Unblock the user before granting staff access');
+    }
+
     if (dto.permissions.length === 0) {
       throw new BadRequestException('Select at least one permission');
     }
@@ -353,6 +357,9 @@ export class AdminService {
   async transferOwnership(actor: AuthenticatedUser, targetId: string, client: ClientContext) {
     const target = await this.findTarget(targetId);
     if (target.id === actor.id) throw new BadRequestException('You already own this site');
+    if (target.staffRole === StaffRole.OWNER) {
+      throw new BadRequestException('This user is already an owner');
+    }
     if (target.isBlocked) throw new BadRequestException('A suspended user cannot become the owner');
     this.assertVerified(target);
     if (!target.twoFactorEnabled) {

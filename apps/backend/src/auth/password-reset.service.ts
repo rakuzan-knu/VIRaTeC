@@ -160,6 +160,7 @@ export class PasswordResetService {
       where: { email },
       select: {
         id: true,
+        isBlocked: true,
         emailVerifiedAt: true,
         emailOwnershipClaimable: true,
         passwordHash: true,
@@ -176,7 +177,9 @@ export class PasswordResetService {
           orderBy: { createdAt: 'desc' },
         })
       : null;
-    if (!user || !token || token.attempts >= RESET_CODE_MAX_ATTEMPTS) throw invalidCode();
+    if (!user || user.isBlocked || !token || token.attempts >= RESET_CODE_MAX_ATTEMPTS) {
+      throw invalidCode();
+    }
 
     await this.prisma.emailToken.update({
       where: { id: token.id },
