@@ -44,6 +44,7 @@ export class ListUsersQueryDto {
   @Type(() => Number)
   @IsInt()
   @Min(1)
+  @Max(1000)
   page: number = 1;
 
   @ApiPropertyOptional({ default: PEOPLE_PAGE_LIMITS.pageSizeDefault })

@@ -1,13 +1,15 @@
 import { setTimeout as sleep } from 'node:timers/promises';
 import {
   BadRequestException,
+  ConflictException,
   Injectable,
   NotFoundException,
   ServiceUnavailableException,
   UnprocessableEntityException,
 } from '@nestjs/common';
-import { ContentResourceType, type ContentChange, type Prisma } from '@prisma/client';
+import { ContentResourceType, Prisma, type ContentChange } from '@prisma/client';
 import {
+  AdminPermission,
   CONTENT_EDITOR_LIMITS,
   type ContentAssetDto,
   type ContentAssetMimeType,
@@ -20,6 +22,7 @@ import {
 } from '@viratec/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { AuditService } from '../security/audit.service';
+import { detectImageType } from '../security/avatar-image';
 import type { ClientContext } from '../common/decorators/client-context.decorator';
 import type { AuthenticatedUser } from '../security/authenticated-user';
 import { AutoTranslateService } from './auto-translate.service';
@@ -31,6 +34,7 @@ import {
   RecordPublishError,
   recordResourceOfChange,
 } from './record-editor.service';
+import { recordEditDenied } from './record-edit.guard';
 import type {
   CreateContentEntryDto,
   RestoreContentRevisionDto,
@@ -42,6 +46,7 @@ import type {
 const PROCESS_ATTEMPTS = 20;
 const PROCESS_DELAY_MS = 500;
 const REFERENCES_LIMIT = 20;
+const CHANGES_LIST_LIMIT = 500;
 const DATA_URL_PATTERN = /^data:([a-z]+\/[a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/;
 const FIELD_ID_PATTERN = /^[A-Za-z][A-Za-z0-9_]{0,63}$/;
 
@@ -84,6 +89,8 @@ const publishOrder = (change: ContentChange) => {
 
 @Injectable()
 export class ContentEditorService {
+  private publishing = false;
+
   constructor(
     private readonly contentful: ContentfulClient,
     private readonly content: ContentService,
@@ -152,27 +159,43 @@ export class ContentEditorService {
     resourceId: string,
     data: { contentTypeId?: string; label?: string; isNew?: boolean; fieldIds: string[] },
   ) {
-    const existing = await this.prisma.contentChange.findUnique({
-      where: { resourceType_resourceId: { resourceType, resourceId } },
-    });
-    const fieldIds = [...new Set([...(existing?.fieldIds ?? []), ...data.fieldIds])];
-    await this.prisma.contentChange.upsert({
-      where: { resourceType_resourceId: { resourceType, resourceId } },
-      create: {
-        resourceType,
-        resourceId,
-        contentTypeId: data.contentTypeId ?? null,
-        label: data.label ?? null,
-        isNew: data.isNew ?? false,
-        fieldIds,
-        actorId: actor.id,
-      },
-      update: {
-        fieldIds,
-        actorId: actor.id,
-        ...(data.label ? { label: data.label } : {}),
-      },
-    });
+    const run = () =>
+      this.prisma.$transaction(async (tx) => {
+        const [existing] = await tx.$queryRaw<{ fieldIds: string[] }[]>`
+          SELECT "fieldIds" FROM "content_changes"
+          WHERE "resourceType" = ${resourceType}::"ContentResourceType"
+            AND "resourceId" = ${resourceId}
+          FOR UPDATE
+        `;
+        const fieldIds = [...new Set([...(existing?.fieldIds ?? []), ...data.fieldIds])];
+        await tx.contentChange.upsert({
+          where: { resourceType_resourceId: { resourceType, resourceId } },
+          create: {
+            resourceType,
+            resourceId,
+            contentTypeId: data.contentTypeId ?? null,
+            label: data.label ?? null,
+            isNew: data.isNew ?? false,
+            fieldIds,
+            actorId: actor.id,
+          },
+          update: {
+            fieldIds,
+            actorId: actor.id,
+            ...(data.label ? { label: data.label } : {}),
+          },
+        });
+      });
+
+    try {
+      await run();
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2002') {
+        await run();
+        return;
+      }
+      throw error;
+    }
   }
 
   getEntry(id: string): Promise<ContentEntryDto> {
@@ -348,11 +371,15 @@ export class ContentEditorService {
     const isAllowed = (value: string | undefined): value is ContentAssetMimeType =>
       CONTENT_EDITOR_LIMITS.assetMimeTypes.some((allowed) => allowed === value);
     if (!match?.[2] || !isAllowed(mimeType)) {
-      throw new BadRequestException('Upload a PNG, JPEG, WebP or SVG image');
+      throw new BadRequestException('Upload a PNG, JPEG, or WebP image');
     }
     const binary = Buffer.from(match[2], 'base64');
     if (binary.length === 0 || binary.length > CONTENT_EDITOR_LIMITS.maxAssetBytes) {
       throw new BadRequestException('The image is too large');
+    }
+    const detectedMime = detectImageType(binary);
+    if (!detectedMime || detectedMime !== mimeType) {
+      throw new BadRequestException('Upload a valid PNG, JPEG, or WebP image');
     }
 
     const locale = this.locales.en;
@@ -418,6 +445,7 @@ export class ContentEditorService {
   async listChanges(): Promise<ContentChangeDto[]> {
     const changes = await this.prisma.contentChange.findMany({
       orderBy: { updatedAt: 'desc' },
+      take: CHANGES_LIST_LIMIT,
       include: { actor: { select: { id: true, name: true } } },
     });
     return changes.map((change) => ({
@@ -434,9 +462,28 @@ export class ContentEditorService {
     }));
   }
 
+  private assertCanDiscard(actor: AuthenticatedUser, resourceType: ContentResourceType) {
+    const permissions = actor.permissions ?? [];
+    if (resourceType === ContentResourceType.ASSET) {
+      if (!permissions.includes(AdminPermission.MEDIA_MANAGE)) throw recordEditDenied();
+      return;
+    }
+    if (resourceType === ContentResourceType.EVENT) {
+      if (
+        !permissions.includes(AdminPermission.CONTENT_EDIT) &&
+        !permissions.includes(AdminPermission.EVENTS_MANAGE)
+      ) {
+        throw recordEditDenied();
+      }
+      return;
+    }
+    if (!permissions.includes(AdminPermission.CONTENT_EDIT)) throw recordEditDenied();
+  }
+
   async discardChange(actor: AuthenticatedUser, changeId: string, client: ClientContext) {
     const change = await this.prisma.contentChange.findUnique({ where: { id: changeId } });
     if (!change) throw new NotFoundException('The change was not found');
+    this.assertCanDiscard(actor, change.resourceType);
     const isAsset = change.resourceType === ContentResourceType.ASSET;
     const recordResource = recordResourceOfChange(change);
     const path = `/${isAsset ? 'assets' : 'entries'}/${change.resourceId}`;
@@ -467,7 +514,7 @@ export class ContentEditorService {
       });
     });
 
-    await this.prisma.contentChange.delete({ where: { id: change.id } });
+    await this.prisma.contentChange.deleteMany({ where: { id: change.id } });
     await this.audit.record({
       action: 'content.change_discarded',
       actorId: actor.id,
@@ -488,6 +535,13 @@ export class ContentEditorService {
     dto: RestoreContentRevisionDto,
     client: ClientContext,
   ) {
+    const permissions = actor.permissions ?? [];
+    const canRestore =
+      dto.resourceType === 'EVENT'
+        ? permissions.includes(AdminPermission.CONTENT_EDIT) ||
+          permissions.includes(AdminPermission.EVENTS_MANAGE)
+        : permissions.includes(AdminPermission.CONTENT_EDIT);
+    if (!canRestore) throw recordEditDenied();
     const resourceType = ContentResourceType[dto.resourceType];
     const data = await this.revisions.find(resourceType, dto.resourceId, dto.revisionId);
     const resource = REVISION_RECORDS[dto.resourceType];
@@ -530,107 +584,124 @@ export class ContentEditorService {
     dto: PublishContentDto,
     client: ClientContext,
   ): Promise<PublishContentResultDto> {
-    const changes = await this.prisma.contentChange.findMany({
-      where: dto.changeIds ? { id: { in: dto.changeIds } } : undefined,
-      orderBy: { createdAt: 'asc' },
-      take: CONTENT_EDITOR_LIMITS.maxPublishBatch,
-    });
-    const ordered = [...changes].sort((a, b) => publishOrder(a) - publishOrder(b));
-    const result: PublishContentResultDto = { published: [], failed: [], untranslated: [] };
-    let spaceLocales: unknown;
-
-    for (const change of ordered) {
-      const path = `/${change.resourceType === ContentResourceType.ASSET ? 'assets' : 'entries'}/${change.resourceId}`;
-      try {
-        const recordResource = recordResourceOfChange(change);
-        if (recordResource) {
-          const translated = change.isDeleted
-            ? null
-            : await this.autoTranslate.translateRecord(
-                recordResource,
-                change.resourceId,
-                isRecord(change.draft) ? change.draft : {},
-                actor.id,
-              );
-          if (translated?.failed) result.untranslated.push(change.id);
-          await this.records.applyChange(
-            translated?.changed
-              ? { ...change, draft: translated.value as Prisma.JsonObject }
-              : change,
-          );
-          if (!change.isDeleted) {
-            const record = await this.records
-              .getRecord(recordResource, change.resourceId)
-              .catch(() => null);
-            await this.revisions.record(change, record?.published, actor.id);
-          }
-          result.published.push(change.id);
-          continue;
-        }
-        let current = await this.contentful.request<CmaResource>('management', path);
-        if (change.isDeleted) {
-          await this.unpublishAndArchive(path, current);
-          await this.prisma.contentChange.delete({ where: { id: change.id } });
-          result.published.push(change.id);
-          continue;
-        }
-        const contentTypeId = current.sys.contentType?.sys.id;
-        if (change.resourceType === ContentResourceType.ENTRY && contentTypeId) {
-          spaceLocales ??= await this.contentful.request<unknown>('management', '/locales');
-          const contentType = await this.contentful.request<unknown>(
-            'management',
-            `/content_types/${contentTypeId}`,
-          );
-          const translated = await this.autoTranslate.translateEntry(
-            change.resourceId,
-            contentType,
-            spaceLocales,
-            this.locales,
-            current.fields ?? {},
-            actor.id,
-          );
-          if (translated.failed) result.untranslated.push(change.id);
-          if (translated.changed) {
-            current = await this.contentful.request<CmaResource>('management', path, {
-              method: 'PUT',
-              version: current.sys.version,
-              body: { fields: translated.value },
-            });
-          }
-        }
-        await this.contentful.request('management', `${path}/published`, {
-          method: 'PUT',
-          version: current.sys.version,
-        });
-        if (change.resourceType === ContentResourceType.ENTRY) {
-          await this.revisions.record(change, current.fields, actor.id);
-        }
-        await this.prisma.contentChange.delete({ where: { id: change.id } });
-        result.published.push(change.id);
-      } catch (error) {
-        const reason =
-          error instanceof ContentfulRequestError
-            ? error.detail
-            : error instanceof RecordPublishError
-              ? error.message
-              : 'The change could not be published';
-        result.failed.push({ changeId: change.id, label: change.label, reason });
-      }
+    if (this.publishing) {
+      throw new ConflictException({
+        message: 'A publish operation is already in progress',
+        code: 'PUBLISH_IN_PROGRESS',
+      });
     }
+    this.publishing = true;
+    try {
+      const changes = await this.prisma.contentChange.findMany({
+        where: dto.changeIds ? { id: { in: dto.changeIds } } : undefined,
+        orderBy: { createdAt: 'asc' },
+        take: CONTENT_EDITOR_LIMITS.maxPublishBatch,
+      });
+      const ordered = [...changes].sort((a, b) => publishOrder(a) - publishOrder(b));
+      const result: PublishContentResultDto = { published: [], failed: [], untranslated: [] };
+      let spaceLocales: unknown;
 
-    if (result.published.length > 0) await this.content.invalidate();
-    await this.audit.record({
-      action: 'content.published',
-      actorId: actor.id,
-      targetType: 'content',
-      metadata: {
-        published: ordered
-          .filter((change) => result.published.includes(change.id))
-          .map((change) => ({ id: change.resourceId, label: change.label })),
-        failed: result.failed.length,
-      },
-      client,
-    });
-    return result;
+      for (const change of ordered) {
+        const path = `/${change.resourceType === ContentResourceType.ASSET ? 'assets' : 'entries'}/${change.resourceId}`;
+        try {
+          const recordResource = recordResourceOfChange(change);
+          if (recordResource) {
+            const translated = change.isDeleted
+              ? null
+              : await this.autoTranslate.translateRecord(
+                  recordResource,
+                  change.resourceId,
+                  isRecord(change.draft) ? change.draft : {},
+                  actor.id,
+                  { deferRemember: true },
+                );
+            if (translated?.failed) result.untranslated.push(change.id);
+            await this.records.applyChange(
+              translated?.changed
+                ? { ...change, draft: translated.value as Prisma.JsonObject }
+                : change,
+            );
+            await translated?.commit?.();
+            if (!change.isDeleted) {
+              const record = await this.records
+                .getRecord(recordResource, change.resourceId)
+                .catch(() => null);
+              await this.revisions.record(change, record?.published, actor.id);
+            }
+            result.published.push(change.id);
+            continue;
+          }
+          let current = await this.contentful.request<CmaResource>('management', path);
+          if (change.isDeleted) {
+            await this.unpublishAndArchive(path, current);
+            await this.prisma.contentChange.deleteMany({ where: { id: change.id } });
+            result.published.push(change.id);
+            continue;
+          }
+          let commitTranslation: (() => Promise<void>) | undefined;
+          const contentTypeId = current.sys.contentType?.sys.id;
+          if (change.resourceType === ContentResourceType.ENTRY && contentTypeId) {
+            spaceLocales ??= await this.contentful.request<unknown>('management', '/locales');
+            const contentType = await this.contentful.request<unknown>(
+              'management',
+              `/content_types/${contentTypeId}`,
+            );
+            const translated = await this.autoTranslate.translateEntry(
+              change.resourceId,
+              contentType,
+              spaceLocales,
+              this.locales,
+              current.fields ?? {},
+              actor.id,
+              { deferRemember: true },
+            );
+            if (translated.failed) result.untranslated.push(change.id);
+            commitTranslation = translated.commit;
+            if (translated.changed) {
+              current = await this.contentful.request<CmaResource>('management', path, {
+                method: 'PUT',
+                version: current.sys.version,
+                body: { fields: translated.value },
+              });
+            }
+          }
+          await this.contentful.request('management', `${path}/published`, {
+            method: 'PUT',
+            version: current.sys.version,
+          });
+          await commitTranslation?.();
+          if (change.resourceType === ContentResourceType.ENTRY) {
+            await this.revisions.record(change, current.fields, actor.id);
+          }
+          await this.prisma.contentChange.deleteMany({ where: { id: change.id } });
+          result.published.push(change.id);
+        } catch (error) {
+          const reason =
+            error instanceof ContentfulRequestError
+              ? error.detail
+              : error instanceof RecordPublishError
+                ? error.message
+                : 'The change could not be published';
+          result.failed.push({ changeId: change.id, label: change.label, reason });
+        }
+      }
+
+      if (result.published.length > 0) await this.content.invalidate();
+      await this.audit.record({
+        action: 'content.published',
+        actorId: actor.id,
+        targetType: 'content',
+        metadata: {
+          published: ordered
+            .filter((change) => result.published.includes(change.id))
+            .map((change) => ({ id: change.resourceId, label: change.label })),
+          failed: result.failed.length,
+        },
+        client,
+      });
+      return result;
+    } finally {
+      this.publishing = false;
+    }
   }
 }

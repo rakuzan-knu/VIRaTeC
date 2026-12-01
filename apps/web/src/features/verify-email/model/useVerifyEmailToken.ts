@@ -25,10 +25,11 @@ export function useVerifyEmailToken() {
         ? confirmEmailChangeRequest({ token: value })
         : verifyEmailRequest({ token: value }),
     onSuccess: async () => {
-      if (!isSignedIn) return;
+      if (!useSessionStore.getState().hasSession) return;
       try {
         const account = await fetchCurrentAccount();
-        if (signedInEmail !== account.email) forgetAccount(signedInEmail);
+        const currentEmail = useSessionStore.getState().user?.email ?? null;
+        if (currentEmail && currentEmail !== account.email) forgetAccount(currentEmail);
         setUser(account);
       } catch {
         return;

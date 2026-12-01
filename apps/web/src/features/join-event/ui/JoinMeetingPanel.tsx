@@ -1,6 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { MEETING_PLATFORM_NAMES, type LocalizedEvent } from '@/entities/event';
 import { ROUTES } from '@/shared/config/routes';
+import { safeHref } from '@/shared/lib/safeHref';
 import { ButtonArrow, linkButtonClassName } from '@/shared/ui/link-button';
 import { useJoinMessages } from '../model/messages';
 import { useJoinEvent } from '../model/useJoinEvent';
@@ -30,12 +31,14 @@ export function JoinMeetingPanel({ event }: { event: LocalizedEvent }) {
   if (!access) return null;
 
   const platform = event.meetingPlatform ? MEETING_PLATFORM_NAMES[event.meetingPlatform] : null;
+  const meetingHref = safeHref(access.meetingUrl);
+  const recordingHref = safeHref(event.recordingUrl);
 
   return (
     <div aria-live="polite" className="flex flex-col gap-2">
-      {access.state === 'OPEN' && access.meetingUrl && (
+      {access.state === 'OPEN' && meetingHref && (
         <a
-          href={access.meetingUrl}
+          href={meetingHref}
           target="_blank"
           rel="noopener noreferrer"
           onClick={onJoin}
@@ -81,9 +84,9 @@ export function JoinMeetingPanel({ event }: { event: LocalizedEvent }) {
       )}
       {access.state === 'CANCELLED' && <p className={MESSAGE_CLASS}>{t.cancelled}</p>}
       {access.state === 'ENDED' && <p className={MESSAGE_CLASS}>{t.ended}</p>}
-      {access.state === 'ENDED' && event.recordingUrl && (
+      {access.state === 'ENDED' && recordingHref && (
         <a
-          href={event.recordingUrl}
+          href={recordingHref}
           target="_blank"
           rel="noopener noreferrer"
           className={linkButtonClassName({ variant: 'secondary', size: 'md', className: 'w-full' })}

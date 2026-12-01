@@ -1,10 +1,10 @@
 # Default owners for everything
 
--                           @subvincdebian
+* @subvincdebian
 
-/backend/ @subvincdebian @chupikx228
-/backend/prisma/ @subvincdebian @chupikx228
-/frontend/ @subvincdebian @AyateAgh
+/apps/backend/ @subvincdebian @chupikx228
+/apps/backend/prisma/ @subvincdebian @chupikx228
+/apps/web/ @subvincdebian @AyateAgh
 /.github/ @subvincdebian
 /docker-compose.prod.yml @subvincdebian
 /docker-compose.dev.yml @subvincdebian

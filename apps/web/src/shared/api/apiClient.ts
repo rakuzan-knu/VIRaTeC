@@ -28,6 +28,7 @@ type HttpMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 interface RequestOptions {
   retryOnUnauthorized?: boolean;
   cache?: RequestCache;
+  signal?: AbortSignal;
 }
 
 type UnauthorizedHandler = () => Promise<boolean>;
@@ -37,13 +38,19 @@ const CSRF_COOKIE_NAMES = ['__Host-vt_csrf', 'vt_csrf'];
 const CSRF_HEADER = 'X-CSRF-Token';
 
 const readCsrfCookie = (): string | null => {
-  const cookies = new Map(
-    document.cookie
-      .split(';')
-      .map((part) => part.trim().split('='))
-      .filter((pair): pair is [string, string] => pair.length === 2)
-      .map(([name, value]) => [name, decodeURIComponent(value)]),
-  );
+  if (typeof document === 'undefined') return null;
+  const cookies = new Map<string, string>();
+  for (const part of document.cookie.split(';')) {
+    const idx = part.indexOf('=');
+    if (idx === -1) continue;
+    const name = part.slice(0, idx).trim();
+    const raw = part.slice(idx + 1).trim();
+    try {
+      cookies.set(name, decodeURIComponent(raw));
+    } catch {
+      cookies.set(name, raw);
+    }
+  }
   for (const name of CSRF_COOKIE_NAMES) {
     const value = cookies.get(name);
     if (value) return value;
@@ -109,7 +116,7 @@ class ApiClient {
     method: HttpMethod,
     endpoint: string,
     body: unknown,
-    { retryOnUnauthorized = true, cache }: RequestOptions,
+    { retryOnUnauthorized = true, cache, signal }: RequestOptions,
     retriedCsrf = false,
   ): Promise<T> {
     let res: Response;
@@ -120,8 +127,10 @@ class ApiClient {
         headers: await this.getHeaders(method, body !== undefined),
         body: body === undefined ? undefined : JSON.stringify(body),
         cache,
+        signal,
       });
-    } catch {
+    } catch (error) {
+      if (error instanceof DOMException && error.name === 'AbortError') throw error;
       throw new ApiError(NETWORK_ERROR_STATUS, 'Network request failed');
     }
 
@@ -132,7 +141,7 @@ class ApiClient {
           method,
           endpoint,
           body,
-          { retryOnUnauthorized: false, cache },
+          { retryOnUnauthorized: false, cache, signal },
           retriedCsrf,
         );
       }
@@ -148,14 +157,25 @@ class ApiClient {
 
       if (res.status === 403 && !retriedCsrf && extractErrorCode(errData) === 'CSRF_INVALID') {
         await this.refreshCsrfToken();
-        return this.request<T>(method, endpoint, body, { retryOnUnauthorized, cache }, true);
+        return this.request<T>(
+          method,
+          endpoint,
+          body,
+          { retryOnUnauthorized, cache, signal },
+          true,
+        );
       }
 
       const message = extractMessage(errData) ?? `API Error: ${res.status} ${res.statusText}`;
       throw new ApiError(res.status, message, errData);
     }
 
-    const json: unknown = await res.json();
+    if (res.status === 204 || res.headers.get('content-length') === '0') {
+      return undefined as T;
+    }
+    const text = await res.text();
+    if (!text) return undefined as T;
+    const json: unknown = JSON.parse(text);
     return (isRecord(json) && json.data !== undefined ? json.data : json) as T;
   }
 

@@ -168,7 +168,6 @@ export class AdminContentController {
 
   @Post('revisions/restore')
   @HttpCode(HttpStatus.OK)
-  @RequirePermissions(AdminPermission.CONTENT_EDIT)
   @ApiOperation({ summary: 'Turn a published version back into a draft' })
   @ApiResponse({ status: 404, description: 'Version not found' })
   restore(
@@ -188,7 +187,6 @@ export class AdminContentController {
   }
 
   @Delete('changes/:id')
-  @RequirePermissions(AdminPermission.CONTENT_EDIT)
   @ApiOperation({ summary: 'Discard a draft and restore the published content' })
   discard(
     @CurrentUser() actor: AuthenticatedUser,

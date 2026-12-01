@@ -241,33 +241,38 @@ export const ProjectRecordSchema = z.object({
   translations: ProjectTranslationsSchema,
 });
 
-export const EventRecordSchema = z.object({
-  type: z.nativeEnum(EventType),
-  faculty: z.nativeEnum(FacultyDivision),
-  location: z.string().max(300),
-  isOnline: z.boolean(),
-  startDate: z.string().datetime(),
-  endDate: z.string().datetime(),
-  capacity: z.number().int().positive().max(1_000_000).nullable(),
-  registrationLink: optionalUrl,
-  meetingUrl: z
-    .string()
-    .max(2048)
-    .refine(isMeetingUrl, 'Use a Zoom, Microsoft Teams or Google Meet link')
-    .nullable()
-    .default(null),
-  joinOpensMinutesBefore: z
-    .number()
-    .int()
-    .min(0)
-    .max(EVENT_JOIN_LIMITS.maxOpensMinutesBefore)
-    .default(EVENT_JOIN_LIMITS.defaultOpensMinutesBefore),
-  joinAccess: z.nativeEnum(EventJoinAccess).default(EventJoinAccess.EVERYONE),
-  status: z.nativeEnum(EventStatus).default(EventStatus.SCHEDULED),
-  cancelReason: z.string().max(500).nullable().default(null),
-  recordingUrl: optionalUrl.default(null),
-  translations: EventTranslationsSchema,
-});
+export const EventRecordSchema = z
+  .object({
+    type: z.nativeEnum(EventType),
+    faculty: z.nativeEnum(FacultyDivision),
+    location: z.string().max(300),
+    isOnline: z.boolean(),
+    startDate: z.string().datetime(),
+    endDate: z.string().datetime(),
+    capacity: z.number().int().positive().max(1_000_000).nullable(),
+    registrationLink: optionalUrl,
+    meetingUrl: z
+      .string()
+      .max(2048)
+      .refine(isMeetingUrl, 'Use a Zoom, Microsoft Teams or Google Meet link')
+      .nullable()
+      .default(null),
+    joinOpensMinutesBefore: z
+      .number()
+      .int()
+      .min(0)
+      .max(EVENT_JOIN_LIMITS.maxOpensMinutesBefore)
+      .default(EVENT_JOIN_LIMITS.defaultOpensMinutesBefore),
+    joinAccess: z.nativeEnum(EventJoinAccess).default(EventJoinAccess.EVERYONE),
+    status: z.nativeEnum(EventStatus).default(EventStatus.SCHEDULED),
+    cancelReason: z.string().max(500).nullable().default(null),
+    recordingUrl: optionalUrl.default(null),
+    translations: EventTranslationsSchema,
+  })
+  .refine((event) => new Date(event.endDate).getTime() >= new Date(event.startDate).getTime(), {
+    message: 'End date must be on or after start date',
+    path: ['endDate'],
+  });
 
 export const PublicationRecordSchema = z.object({
   slug: z
@@ -334,7 +339,7 @@ const readPath = (value: unknown, path: string): unknown =>
     .split('.')
     .reduce<unknown>(
       (node, key) =>
-        typeof node === 'object' && node !== null
+        typeof node === 'object' && node !== null && Object.hasOwn(node, key)
           ? (node as Record<string, unknown>)[key]
           : undefined,
       value,

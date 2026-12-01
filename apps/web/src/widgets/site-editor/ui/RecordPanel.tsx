@@ -67,10 +67,11 @@ export function RecordPanel({ t }: { t: SiteEditorMessages }) {
 
   const updateField = (path: string, value: unknown) => {
     if (!loaded) return;
+    const current = useSiteEditorStore.getState().recordDrafts[draftKey];
     setRecordDraft(draftKey, {
-      baseUpdatedAt: draft?.baseUpdatedAt ?? loaded.updatedAt,
-      base: draft?.base ?? loaded.data,
-      data: writeRecordValue(data, path, value),
+      baseUpdatedAt: current?.baseUpdatedAt ?? loaded.updatedAt,
+      base: current?.base ?? loaded.data,
+      data: writeRecordValue(current?.data ?? loaded.data, path, value),
     });
   };
 

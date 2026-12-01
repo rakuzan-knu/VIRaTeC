@@ -58,13 +58,13 @@ export class CreateProjectDto {
   tags?: string[] = [];
 
   @ApiProperty({ example: 'https://github.com/viratec-knu/assistant', required: false })
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(PROJECT_LIMITS.urlMax)
   @IsOptional()
   repositoryUrl?: string;
 
   @ApiProperty({ example: 'https://assistant.viratec.knu.ua', required: false })
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(PROJECT_LIMITS.urlMax)
   @IsOptional()
   demoUrl?: string;

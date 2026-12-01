@@ -184,14 +184,18 @@ export class EventRegistrationsService {
       select: { eventId: true, userId: true },
     });
     if (registration) {
-      await this.prisma.eventRegistration.deleteMany({ where: { id: registrationId } });
-      await this.audit.record({
-        action: 'event.unsubscribed_by_link',
-        actorId: registration.userId,
-        targetType: 'event',
-        targetId: registration.eventId,
-        client,
+      const { count } = await this.prisma.eventRegistration.deleteMany({
+        where: { id: registrationId },
       });
+      if (count > 0) {
+        await this.audit.record({
+          action: 'event.unsubscribed_by_link',
+          actorId: registration.userId,
+          targetType: 'event',
+          targetId: registration.eventId,
+          client,
+        });
+      }
     }
     return { success: true };
   }

@@ -287,8 +287,16 @@ function dispatcher(
       update: async ({ where }: { where: { id: string } }) => {
         updated.push(where.id);
       },
+      updateMany: async ({ where }: { where: { id: string } }) => {
+        updated.push(where.id);
+        return { count: 1 };
+      },
       delete: async ({ where }: { where: { id: string } }) => {
         deleted.push(where.id);
+      },
+      deleteMany: async ({ where }: { where: { id: string } }) => {
+        deleted.push(where.id);
+        return { count: 1 };
       },
     },
     $queryRaw: async (_sql: TemplateStringsArray, ...values: unknown[]) => {
@@ -353,15 +361,15 @@ test('dispatch drops stale notifications instead of sending them', async () => {
   assert.deepEqual(deleted, ['moved', 'over', 'cancelled', 'blocked']);
 });
 
-test('a failed delivery stops the run and is not marked as sent', async () => {
+test('a failed delivery is not marked as sent and does not drop other notifications', async () => {
   const { service, sent, updated } = dispatcher(
     [notification('a'), notification('b'), notification('c')],
     0,
     'b@example.invalid',
   );
   await service.dispatch();
-  assert.deepEqual(sent, ['a@example.invalid']);
-  assert.deepEqual(updated, ['a']);
+  assert.deepEqual(sent, ['a@example.invalid', 'c@example.invalid']);
+  assert.deepEqual(updated, ['a', 'c']);
 });
 
 test('event emails offer one-click unsubscribe', async () => {

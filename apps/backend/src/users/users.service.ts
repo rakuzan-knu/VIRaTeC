@@ -25,6 +25,8 @@ import { ListUsersQueryDto } from './dto/list-users-query.dto';
 import { PUBLIC_PROFILE_SELECT, toPublicProfile, visibleTo } from './public-profile';
 
 const RELATED_ITEMS_LIMIT = 50;
+const EXPORT_ITEMS_LIMIT = 1000;
+const EXPORT_DATA_RATE_LIMIT = { limit: 5, windowMs: 60 * 60_000 } as const;
 
 function parseWith<T>(schema: ZodType<T>, value: unknown, field: string): T {
   const result = schema.safeParse(value);
@@ -174,18 +176,28 @@ export class UsersService {
   }
 
   async exportData(userId: string) {
+    await this.rateLimit?.consume(`user:export:${userId}`, EXPORT_DATA_RATE_LIMIT);
     const user = await this.prisma.user.findUnique({
       where: { id: userId },
       include: {
         avatar: { select: { data: true, mimeType: true, updatedAt: true } },
-        projects: true,
-        papers: true,
-        posts: true,
-        savedItems: { select: { kind: true, refId: true, createdAt: true } },
-        postLikes: { select: { postId: true, createdAt: true } },
+        projects: { take: EXPORT_ITEMS_LIMIT, orderBy: { createdAt: 'desc' } },
+        papers: { take: EXPORT_ITEMS_LIMIT, orderBy: { createdAt: 'desc' } },
+        posts: { take: EXPORT_ITEMS_LIMIT, orderBy: { createdAt: 'desc' } },
+        savedItems: {
+          select: { kind: true, refId: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
+        },
+        postLikes: {
+          select: { postId: true, createdAt: true },
+          orderBy: { createdAt: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
+        },
         auditActions: {
           select: { action: true, ipAddress: true, userAgent: true, createdAt: true },
           orderBy: { createdAt: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
         },
         eventRegistrations: {
           select: {
@@ -195,6 +207,8 @@ export class UsersService {
             createdAt: true,
             event: { select: { title: true, startDate: true } },
           },
+          orderBy: { createdAt: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
         },
         eventAttendances: {
           select: {
@@ -202,6 +216,8 @@ export class UsersService {
             joinedAt: true,
             event: { select: { title: true, startDate: true } },
           },
+          orderBy: { joinedAt: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
         },
         refreshTokens: {
           where: { revoked: false, expiresAt: { gt: new Date() } },
@@ -212,6 +228,8 @@ export class UsersService {
             createdAt: true,
             lastUsedAt: true,
           },
+          orderBy: { createdAt: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
         },
       },
     });
@@ -343,10 +361,28 @@ export class UsersService {
     await this.reauthentication.confirm(user, dto, client);
 
     await this.prisma.$transaction(async (tx) => {
-      await tx.communityPost.updateMany({
-        where: { authorId: { not: userId }, likes: { some: { userId } } },
-        data: { likesCount: { decrement: 1 } },
-      });
+      if (user.staffRole === StaffRole.OWNER) {
+        const owners = await tx.$queryRaw<{ id: string }[]>`
+          SELECT "id" FROM "users" WHERE "staffRole" = 'OWNER' FOR UPDATE
+        `;
+        if (!owners.some((owner) => owner.id !== userId)) {
+          throw new ConflictException({
+            message: 'Transfer ownership before deleting the last owner account',
+            code: 'LAST_OWNER',
+          });
+        }
+      }
+      const deletedLikes = await tx.$queryRaw<{ postId: string }[]>`
+        DELETE FROM "post_likes" WHERE "userId" = ${userId} RETURNING "postId"
+      `;
+      const postIds = deletedLikes.map((row) => row.postId);
+      if (postIds.length > 0) {
+        await tx.$executeRaw`
+          UPDATE "community_posts"
+          SET "likesCount" = GREATEST(0, "likesCount" - 1)
+          WHERE "id" IN (${Prisma.join(postIds)}) AND "authorId" <> ${userId}
+        `;
+      }
       await tx.auditLog.updateMany({
         where: { actorId: userId },
         data: { ipAddress: null, userAgent: null },

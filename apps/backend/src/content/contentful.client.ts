@@ -138,7 +138,9 @@ export class ContentfulClient {
 
       if ((response.status === 429 || response.status >= 500) && attempt < MAX_ATTEMPTS) {
         const reset = Number(response.headers.get('X-Contentful-RateLimit-Reset'));
-        await sleep(Number.isFinite(reset) && reset > 0 ? reset * 1000 : 400 * 2 ** attempt);
+        await sleep(
+          Number.isFinite(reset) && reset > 0 ? Math.min(reset * 1000, 10_000) : 400 * 2 ** attempt,
+        );
         continue;
       }
       if (!response.ok) {

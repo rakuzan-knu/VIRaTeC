@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { cn } from '@/shared/lib';
+import { safeHref } from '@/shared/lib/safeHref';
 import { useCommonMessages } from '@/shared/i18n';
 import { Tooltip } from './Tooltip';
 
@@ -21,11 +22,12 @@ export function OptionalLink({
   children,
 }: OptionalLinkProps) {
   const common = useCommonMessages();
+  const sanitizedHref = safeHref(href);
 
-  if (href) {
+  if (sanitizedHref) {
     const link = (
       <a
-        href={href}
+        href={sanitizedHref}
         target="_blank"
         rel="noreferrer"
         aria-label={common.opensInNewTab(label)}

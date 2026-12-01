@@ -9,6 +9,7 @@ import { buildEventMail, mailLocaleOf } from './event-mail';
 import { createUnsubscribeToken } from './event-unsubscribe-token';
 
 const BATCH_SIZE = 10;
+const QUERY_LIMIT = 5000;
 const TIME_BUDGET_MS = 25_000;
 const LEASE_MS = 5 * 60_000;
 const MAX_ATTEMPTS = 5;
@@ -64,7 +65,7 @@ export class EventNotificationsService {
 
       for (const notification of notifications) {
         if (this.isStale(notification, new Date())) {
-          await this.prisma.eventNotification.delete({ where: { id: notification.id } });
+          await this.prisma.eventNotification.deleteMany({ where: { id: notification.id } });
           dropped += 1;
           continue;
         }
@@ -73,9 +74,9 @@ export class EventNotificationsService {
         } catch (error) {
           this.logger.error(`Event email ${notification.id} was not sent: ${String(error)}`);
           failed = true;
-          break;
+          continue;
         }
-        await this.prisma.eventNotification.update({
+        await this.prisma.eventNotification.updateMany({
           where: { id: notification.id },
           data: { sentAt: new Date() },
         });
@@ -105,6 +106,7 @@ export class EventNotificationsService {
         },
       },
       select: { id: true, startDate: true, joinOpensMinutesBefore: true, scheduleVersion: true },
+      take: QUERY_LIMIT,
     });
     await Promise.all(
       events.map((event) => this.scheduler.scheduleOpeningWithinHorizon(event, now)),
@@ -134,6 +136,7 @@ export class EventNotificationsService {
         endDate: { gt: now },
       },
       select: { id: true, startDate: true, joinOpensMinutesBefore: true, scheduleVersion: true },
+      take: QUERY_LIMIT,
     });
 
     let queued = 0;
@@ -154,6 +157,7 @@ export class EventNotificationsService {
           },
         },
         select: { id: true },
+        take: QUERY_LIMIT,
       });
       if (registrations.length === 0) continue;
 

@@ -11,9 +11,26 @@ const INCLUDE_DEPTH = 4;
 const CACHE_TTL_MS = 60 * 60_000;
 const REVISION_TTL_MS = 5_000;
 const CACHE_STATE_ID = 1;
+const DELETED_CHANGES_LIMIT = 500;
 const ENTRY_KEY_PREFIX = 'entry:';
 const JSON_PATH_MARKER = '#';
 const isEmptyValue = (value: unknown) => value === undefined || value === null || value === '';
+
+const isRecord = (value: unknown): value is Record<string, unknown> =>
+  typeof value === 'object' && value !== null && !Array.isArray(value);
+
+const UNSAFE_PATH_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
+const readPath = (value: unknown, path: string): unknown => {
+  let node: unknown = value;
+  for (const key of path.split('.')) {
+    if (UNSAFE_PATH_KEYS.has(key)) return undefined;
+    if (!isRecord(node) && !Array.isArray(node)) return undefined;
+    if (!Array.isArray(node) && !Object.hasOwn(node, key)) return undefined;
+    node = (node as Record<string, unknown>)[key];
+  }
+  return node;
+};
 
 interface ContentfulPage {
   total: number;
@@ -72,6 +89,7 @@ export class ContentService {
       this.prisma.contentChange.findMany({
         where: { resourceType: ContentResourceType.ENTRY, isDeleted: true },
         select: { resourceId: true },
+        take: DELETED_CHANGES_LIMIT,
       }),
     ]);
     if (deleted.length === 0) return response;
@@ -156,14 +174,24 @@ export class ContentService {
     }
 
     for (const row of rows) {
-      if (isEmptyValue(row.value) || row.path.includes(JSON_PATH_MARKER)) continue;
+      if (isEmptyValue(row.value)) continue;
       const code = codes[row.locale];
       if (!code) continue;
       const entry = byId.get(row.resourceKey.slice(ENTRY_KEY_PREFIX.length));
       const fields = entry?.fields as Record<string, Record<string, unknown>> | undefined;
       if (!fields) continue;
-      const field = (fields[row.path] ??= {});
-      if (isEmptyValue(field[code])) field[code] = row.value;
+      const [fieldId, jsonPath] = row.path.split(JSON_PATH_MARKER);
+      if (!fieldId || UNSAFE_PATH_KEYS.has(fieldId)) continue;
+      if (jsonPath === undefined) {
+        const field = (fields[fieldId] ??= {});
+        if (isEmptyValue(field[code])) field[code] = row.value;
+        continue;
+      }
+      const json = fields[fieldId]?.[codes.en];
+      if (!isRecord(json)) continue;
+      const map = readPath(json, jsonPath);
+      if (!isRecord(map)) continue;
+      if (isEmptyValue(map[code])) map[code] = row.value;
     }
   }
 

@@ -11,8 +11,10 @@ const MAX_TOTAL_BUNDLE_KB = 3500;
 const MAX_SINGLE_FILE_KB = 1200;
 
 if (!fs.existsSync(distPath)) {
-  console.log('ℹ️ Frontend dist directory does not exist yet. Skipping bundle size check.');
-  process.exit(0);
+  console.error(
+    '❌ Frontend dist directory does not exist. Run the build before checking bundle size.',
+  );
+  process.exit(1);
 }
 
 function getFiles(dir: string, files: string[] = []): string[] {

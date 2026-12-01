@@ -257,7 +257,9 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
       )}
 
       <form
-        onSubmit={handleSubmit((values) => register(values))}
+        onSubmit={handleSubmit((values) => {
+          if (!isPending) register(values);
+        })}
         className="space-y-3.5 lg:space-y-[clamp(8px,1.4svh,14px)]"
         noValidate
       >

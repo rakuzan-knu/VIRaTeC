@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useRef, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import { useQueryClient } from '@tanstack/react-query';
 import { getApiErrorCode } from '@/shared/api/apiClient';
 import { useStepUp } from '@/features/manage-two-factor';
@@ -16,23 +16,26 @@ export function useStepUpController() {
   const queryClient = useQueryClient();
   const stepUp = useStepUp();
   const [isOpen, setIsOpen] = useState(false);
-  const pending = useRef<((confirmed: boolean) => void) | null>(null);
+  const pending = useRef<Array<(confirmed: boolean) => void>>([]);
 
   const requestStepUp = useCallback(
     () =>
       new Promise<boolean>((resolve) => {
-        pending.current = resolve;
+        pending.current.push(resolve);
         stepUp.reset();
         setIsOpen(true);
       }),
     [stepUp],
   );
 
-  const settle = (confirmed: boolean) => {
+  const settle = useCallback((confirmed: boolean) => {
     setIsOpen(false);
-    pending.current?.(confirmed);
-    pending.current = null;
-  };
+    const resolvers = pending.current;
+    pending.current = [];
+    for (const resolve of resolvers) resolve(confirmed);
+  }, []);
+
+  useEffect(() => () => settle(false), [settle]);
 
   const runWithStepUp = useCallback<RunWithStepUp>(
     async (action) => {

@@ -1,5 +1,6 @@
 import { BadRequestException, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { Prisma } from '@prisma/client';
 import * as argon2 from 'argon2';
 import { EMAIL_TOKEN_LIMITS, EmailTokenPurpose } from '@viratec/contracts';
 import { PrismaService } from '../prisma/prisma.service';
@@ -114,31 +115,38 @@ export class PasswordResetService {
 
     const passwordHash = await argon2.hash(newPassword);
     const claimedUnverified = !user.emailVerifiedAt && user.emailOwnershipClaimable;
-    await this.prisma.$transaction(async (tx) => {
-      const now = new Date();
-      const { count } = await tx.emailToken.updateMany({
-        where: { id: token.id, consumedAt: null, expiresAt: { gt: now } },
-        data: { consumedAt: now },
+    try {
+      await this.prisma.$transaction(async (tx) => {
+        const now = new Date();
+        const { count } = await tx.emailToken.updateMany({
+          where: { id: token.id, consumedAt: null, expiresAt: { gt: now } },
+          data: { consumedAt: now },
+        });
+        if (count === 0) throw invalidCode();
+        if (claimedUnverified) {
+          await Promise.all(
+            claimUnverifiedAccountWrites(tx, user.id, { passwordHash, googleId: null }),
+          );
+        } else {
+          await tx.user.update({
+            where: { id: user.id, passwordHash: user.passwordHash },
+            data: { passwordHash, emailVerifiedAt: now, emailOwnershipClaimable: false },
+          });
+          await tx.refreshToken.updateMany({
+            where: { userId: user.id, revoked: false },
+            data: { revoked: true },
+          });
+          await tx.emailToken.deleteMany({
+            where: { userId: user.id, purpose: EmailTokenPurpose.RESET_PASSWORD },
+          });
+        }
       });
-      if (count === 0) throw invalidCode();
-      if (claimedUnverified) {
-        await Promise.all(
-          claimUnverifiedAccountWrites(tx, user.id, { passwordHash, googleId: null }),
-        );
-      } else {
-        await tx.user.update({
-          where: { id: user.id, passwordHash: user.passwordHash },
-          data: { passwordHash, emailVerifiedAt: now, emailOwnershipClaimable: false },
-        });
-        await tx.refreshToken.updateMany({
-          where: { userId: user.id, revoked: false },
-          data: { revoked: true },
-        });
-        await tx.emailToken.deleteMany({
-          where: { userId: user.id, purpose: EmailTokenPurpose.RESET_PASSWORD },
-        });
+    } catch (error: unknown) {
+      if (error instanceof Prisma.PrismaClientKnownRequestError && error.code === 'P2025') {
+        throw invalidCode();
       }
-    });
+      throw error;
+    }
 
     await this.audit.record({
       action: claimedUnverified ? 'auth.unverified_account_claimed' : 'auth.password_reset',
@@ -160,6 +168,7 @@ export class PasswordResetService {
       where: { email },
       select: {
         id: true,
+        isBlocked: true,
         emailVerifiedAt: true,
         emailOwnershipClaimable: true,
         passwordHash: true,
@@ -176,12 +185,20 @@ export class PasswordResetService {
           orderBy: { createdAt: 'desc' },
         })
       : null;
-    if (!user || !token || token.attempts >= RESET_CODE_MAX_ATTEMPTS) throw invalidCode();
+    if (!user || user.isBlocked || !token) {
+      throw invalidCode();
+    }
 
-    await this.prisma.emailToken.update({
-      where: { id: token.id },
+    const { count } = await this.prisma.emailToken.updateMany({
+      where: {
+        id: token.id,
+        consumedAt: null,
+        expiresAt: { gt: new Date() },
+        attempts: { lt: RESET_CODE_MAX_ATTEMPTS },
+      },
       data: { attempts: { increment: 1 } },
     });
+    if (count === 0) throw invalidCode();
     if (!safeEqual(this.hash(user.id, code), token.tokenHash)) throw invalidCode();
     return { user, token };
   }

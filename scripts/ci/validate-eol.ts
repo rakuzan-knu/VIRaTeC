@@ -21,16 +21,19 @@ const TEXT_EXTENSIONS = new Set([
   '.css',
   '.html',
   '.svg',
-  '.env.example',
   '.sh',
   '.bash',
-  '.dockerignore',
+  '.prisma',
+]);
+
+const TEXT_FILENAMES = new Set([
   '.gitignore',
+  '.dockerignore',
   '.editorconfig',
   '.prettierignore',
   '.npmrc',
   '.nvmrc',
-  '.prisma',
+  '.env.example',
 ]);
 
 const IGNORED_DIRS = new Set([
@@ -54,7 +57,11 @@ function scanDir(dir: string, files: string[] = []): string[] {
       scanDir(fullPath, files);
     } else {
       const ext = path.extname(entry.name);
-      if (TEXT_EXTENSIONS.has(ext) || entry.name.startsWith('Dockerfile')) {
+      if (
+        TEXT_EXTENSIONS.has(ext) ||
+        TEXT_FILENAMES.has(entry.name) ||
+        entry.name.startsWith('Dockerfile')
+      ) {
         files.push(fullPath);
       }
     }

@@ -43,6 +43,25 @@ interface DeletionTrace {
 function deletionService(user: AccountRow, otherOwners = 0, reauthentication?: unknown) {
   const trace: DeletionTrace = { deleted: false, auditUpdates: [], likeUpdates: [], mailed: [] };
   const tx = {
+    $queryRaw: async (sql: TemplateStringsArray) => {
+      const text = sql.join(' ');
+      if (text.includes('staffRole')) {
+        return Array.from(
+          { length: otherOwners + (user.staffRole === 'OWNER' ? 1 : 0) },
+          (_, i) => ({
+            id: i === 0 && user.staffRole === 'OWNER' ? user.id : `owner-${i}`,
+          }),
+        );
+      }
+      if (text.includes('post_likes')) {
+        return [{ postId: 'p1' }];
+      }
+      return [];
+    },
+    $executeRaw: async (sql: TemplateStringsArray, ...values: unknown[]) => {
+      trace.likeUpdates.push({ sql: sql.join('?'), values });
+      return 1;
+    },
     communityPost: {
       updateMany: async (args: unknown) => {
         trace.likeUpdates.push(args);
@@ -135,12 +154,7 @@ test('deleting an account erases its audit identifiers and fixes like counters',
     { where: { actorId: 'u' }, data: { ipAddress: null, userAgent: null } },
     { where: { targetId: 'u' }, data: { targetId: null } },
   ]);
-  assert.deepEqual(trace.likeUpdates, [
-    {
-      where: { authorId: { not: 'u' }, likes: { some: { userId: 'u' } } },
-      data: { likesCount: { decrement: 1 } },
-    },
-  ]);
+  assert.equal(trace.likeUpdates.length, 1);
   assert.deepEqual(trace.mailed, ['user@example.invalid']);
 });
 

@@ -61,6 +61,7 @@ export class UsersController {
   @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({ summary: 'Export all personal data of the current user' })
+  @ApiResponse({ status: 429, description: 'Too many data export requests' })
   async exportData(@CurrentUser('id') userId: string) {
     return this.usersService.exportData(userId);
   }

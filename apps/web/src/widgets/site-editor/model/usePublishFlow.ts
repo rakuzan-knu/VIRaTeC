@@ -26,11 +26,19 @@ export function usePublishFlow() {
   );
 
   const run = async () => {
+    if (publish.isPending || isFlushing) return;
     const { setPublishResult, setHistory, announce, setSummaryOpen } =
       useSiteEditorStore.getState();
     setFlushing(true);
-    await flushDrafts();
-    setFlushing(false);
+    try {
+      await flushDrafts();
+    } finally {
+      setFlushing(false);
+    }
+    const hasSaveFailure = Object.values(useSiteEditorStore.getState().saveStates).some(
+      (state) => state === 'error' || state === 'conflict',
+    );
+    if (hasSaveFailure) return;
     setPublishResult(null);
     publish.mutate(
       {},

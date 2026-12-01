@@ -5,13 +5,10 @@ paths-ignore:
   - '**/*.test.tsx'
   - '**/*.e2e-spec.ts'
   - '**/__tests__/**'
-  - 'backend/test/**'
-  - 'frontend/src/test/**'
-  - 'frontend/e2e/**'
+  - 'apps/backend/test/**'
+  - 'apps/backend/tests/**'
+  - 'apps/web/src/test/**'
+  - 'apps/web/e2e/**'
   - '**/dist/**'
   - '**/node_modules/**'
-  - 'backend/prisma/migrations/**'
-
-query-filters:
-  - exclude:
-      id: js/client-side-unvalidated-url-redirection
+  - 'apps/backend/prisma/migrations/**'

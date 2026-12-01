@@ -37,6 +37,11 @@ export interface AutoTranslateResult<T> {
   value: T;
   changed: boolean;
   failed: boolean;
+  commit?: () => Promise<void>;
+}
+
+export interface AutoTranslateOptions {
+  deferRemember?: boolean;
 }
 
 const TEXT_FIELD_TYPES = new Set(['Symbol', 'Text']);
@@ -99,15 +104,19 @@ const rebuild = (source: unknown, texts: string[]): unknown => {
   });
 };
 
+const UNSAFE_PATH_KEYS = new Set(['__proto__', 'constructor', 'prototype']);
+
 const setPath = (target: Record<string, unknown>, path: string, value: unknown) => {
   const keys = path.split('.');
+  if (keys.some((key) => UNSAFE_PATH_KEYS.has(key))) return;
   let node = target;
   for (const key of keys.slice(0, -1)) {
-    const child = node[key];
+    const child = Object.hasOwn(node, key) ? node[key] : undefined;
     if (!isRecord(child) && !Array.isArray(child)) node[key] = {};
     node = node[key] as Record<string, unknown>;
   }
-  node[keys[keys.length - 1]] = value;
+  const leaf = keys[keys.length - 1];
+  if (leaf !== undefined) node[leaf] = value;
 };
 
 const JSON_PATH_SEPARATOR = '#';
@@ -129,9 +138,9 @@ const localizedMaps = (
     return value.flatMap((item, index) => localizedMaps(item, fieldId, [...path, String(index)]));
   }
   if (isRecord(value)) {
-    return Object.entries(value).flatMap(([key, item]) =>
-      localizedMaps(item, fieldId, [...path, key]),
-    );
+    return Object.entries(value)
+      .filter(([key]) => !UNSAFE_PATH_KEYS.has(key) && !key.includes('.'))
+      .flatMap(([key, item]) => localizedMaps(item, fieldId, [...path, key]));
   }
   return [];
 };
@@ -152,6 +161,7 @@ export class AutoTranslateService {
     key: string,
     data: RecordData,
     actorId: string,
+    options?: AutoTranslateOptions,
   ): Promise<AutoTranslateResult<RecordData>> {
     const fields = RECORD_DEFINITIONS[resource].fields.filter(
       (field) => field.localized && (TEXT_RECORD_KINDS.has(field.kind) || field.kind === 'blocks'),
@@ -191,8 +201,16 @@ export class AutoTranslateService {
     for (const item of kept) {
       setPath(next, item.path.replace(LOCALE_PLACEHOLDER, item.locale), item.value);
     }
-    await this.remember(`record:${resource}:${key}`, slots, kept);
-    return { value: next, changed: true, failed: failedLocales.size > 0 };
+    const commit = () => this.remember(`record:${resource}:${key}`, slots, kept);
+    if (!options?.deferRemember) {
+      await commit();
+    }
+    return {
+      value: next,
+      changed: true,
+      failed: failedLocales.size > 0,
+      commit: options?.deferRemember ? commit : undefined,
+    };
   }
 
   async translateEntry(
@@ -202,6 +220,7 @@ export class AutoTranslateService {
     codes: ContentLocales,
     fields: ContentFields,
     actorId: string,
+    options?: AutoTranslateOptions,
   ): Promise<AutoTranslateResult<ContentFields>> {
     const type = contentTypeSchema.safeParse(contentType);
     const space = localesSchema.safeParse(availableLocales);
@@ -264,12 +283,18 @@ export class AutoTranslateService {
       }
       next[field.id] = { ...next[field.id], [codes.en]: json };
     }
-    await this.remember(
-      resourceKey,
-      [...slots, ...jsonSlots],
-      [...fieldResult.written, ...jsonResult.written],
-    );
-    return { value: next, changed: true, failed };
+    const allSlots = [...slots, ...jsonSlots];
+    const allWritten = [...fieldResult.written, ...jsonResult.written];
+    const commit = () => this.remember(resourceKey, allSlots, allWritten);
+    if (!options?.deferRemember) {
+      await commit();
+    }
+    return {
+      value: next,
+      changed: true,
+      failed,
+      commit: options?.deferRemember ? commit : undefined,
+    };
   }
 
   private async translateSlots(

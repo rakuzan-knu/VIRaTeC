@@ -8,7 +8,7 @@ import {
   PRERENDERED_PATH_ATTRIBUTE,
   QUERY_STATE_ELEMENT_ID,
 } from './shared/config/prerender';
-import { beginHydration } from './shared/lib';
+import { beginHydration, endHydration, isStaleChunkError, reloadForStaleChunk } from './shared/lib';
 import './app/styles/index.css';
 
 const container = document.getElementById('root')!;
@@ -27,20 +27,35 @@ if (canHydrate) {
 }
 
 async function start() {
-  const router = await createAppRouter({ hydrate: canHydrate });
-  const app = (
-    <StrictMode>
-      <App>
-        <AppRouter router={router} />
-      </App>
-    </StrictMode>
-  );
+  try {
+    const router = await createAppRouter({ hydrate: canHydrate });
+    const app = (
+      <StrictMode>
+        <App>
+          <AppRouter router={router} />
+        </App>
+      </StrictMode>
+    );
 
-  if (canHydrate) {
-    hydrateRoot(container, app);
-  } else {
-    createRoot(container).render(app);
+    if (canHydrate) {
+      hydrateRoot(container, app);
+    } else {
+      createRoot(container).render(app);
+    }
+  } catch (error) {
+    endHydration();
+    if (isStaleChunkError(error) && reloadForStaleChunk()) return;
+    if (!canHydrate) return;
+    container.replaceChildren();
+    const fallbackRouter = await createAppRouter({ hydrate: false });
+    createRoot(container).render(
+      <StrictMode>
+        <App>
+          <AppRouter router={fallbackRouter} />
+        </App>
+      </StrictMode>,
+    );
   }
 }
 
-void start();
+start().catch(() => undefined);

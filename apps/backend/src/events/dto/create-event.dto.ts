@@ -69,7 +69,7 @@ export class CreateEventDto {
   capacity?: number;
 
   @ApiProperty({ example: 'https://forms.gle/hackathon2026', required: false })
-  @IsUrl()
+  @IsUrl({ protocols: ['http', 'https'], require_protocol: true })
   @MaxLength(EVENT_LIMITS.urlMax)
   @IsOptional()
   registrationLink?: string;

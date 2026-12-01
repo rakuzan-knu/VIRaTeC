@@ -28,6 +28,7 @@ export type CommunityPostDto = z.infer<typeof CommunityPostSchema>;
 
 export const CreateCommunityPostSchema = CommunityPostSchema.omit({
   id: true,
+  authorId: true,
   likesCount: true,
   likedByMe: true,
   createdAt: true,

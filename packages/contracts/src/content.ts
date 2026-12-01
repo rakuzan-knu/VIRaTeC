@@ -1,7 +1,7 @@
 export const CONTENT_EDITOR_LIMITS = {
   maxFieldsBytes: 256 * 1024,
   maxAssetBytes: 3 * 1024 * 1024,
-  assetMimeTypes: ['image/png', 'image/jpeg', 'image/webp', 'image/svg+xml'],
+  assetMimeTypes: ['image/png', 'image/jpeg', 'image/webp'],
   maxPublishBatch: 50,
 } as const;
 

@@ -161,7 +161,13 @@ export function LoginForm({ socialAuth }: LoginFormProps) {
         </div>
       )}
 
-      <form onSubmit={handleSubmit((values) => login(values))} className="space-y-3.5" noValidate>
+      <form
+        onSubmit={handleSubmit((values) => {
+          if (!isPending) login(values);
+        })}
+        className="space-y-3.5"
+        noValidate
+      >
         <div className="space-y-1.5">
           <label htmlFor="login-email" className="text-xs font-medium text-auth-label">
             {common.emailAddress}

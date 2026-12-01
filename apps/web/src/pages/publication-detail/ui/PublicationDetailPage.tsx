@@ -22,6 +22,7 @@ import { SiteHeader } from '@/widgets/site-header';
 import { PageLayout } from '@/widgets/page-layout';
 import { SiteFooter } from '@/widgets/site-footer';
 import { cn, useSeo } from '@/shared/lib';
+import { safeHref } from '@/shared/lib/safeHref';
 import { defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';
 import { ListFeedback } from '@/shared/ui/list-feedback';
 
@@ -188,6 +189,9 @@ function PublicationBody({ publication }: { publication: Publication }) {
   const common = useCommonMessages();
   const labels = usePublicationLabels();
   const typeLabel = labels.type[publication.type];
+  const pdfHref = safeHref(detail?.pdfUrl);
+  const detailSourceHref = safeHref(detail?.sourceUrl);
+  const sourceHref = safeHref(publication.sourceUrl);
   const meta = detail
     ? [detail.formatLabel, detail.publishedOn, detail.readTime]
     : [typeLabel, String(publication.year)];
@@ -236,11 +240,11 @@ function PublicationBody({ publication }: { publication: Publication }) {
         title={t.aboutPublication}
         facts={facts}
         actions={
-          detail && (detail.pdfUrl || detail.sourceUrl) ? (
+          detail && (pdfHref || detailSourceHref) ? (
             <div className="flex flex-col gap-3">
-              {detail.pdfUrl && (
+              {pdfHref && (
                 <a
-                  href={detail.pdfUrl}
+                  href={pdfHref}
                   target="_blank"
                   rel="noreferrer"
                   className={linkButtonClassName({ className: 'w-full' })}
@@ -249,9 +253,9 @@ function PublicationBody({ publication }: { publication: Publication }) {
                   <ButtonArrow />
                 </a>
               )}
-              {detail.sourceUrl && (
+              {detailSourceHref && (
                 <a
-                  href={detail.sourceUrl}
+                  href={detailSourceHref}
                   target="_blank"
                   rel="noreferrer"
                   className={linkButtonClassName({ variant: 'secondary', className: 'w-full' })}
@@ -261,9 +265,9 @@ function PublicationBody({ publication }: { publication: Publication }) {
                 </a>
               )}
             </div>
-          ) : publication.sourceUrl ? (
+          ) : sourceHref ? (
             <a
-              href={publication.sourceUrl}
+              href={sourceHref}
               target="_blank"
               rel="noreferrer"
               className={linkButtonClassName({ variant: 'secondary', className: 'w-full' })}

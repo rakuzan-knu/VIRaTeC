@@ -16,16 +16,28 @@ import {
   ProfileLinksSchema,
 } from './profile.js';
 
+const AvatarUrlSchema = z.union([
+  z
+    .string()
+    .url()
+    .max(2048)
+    .regex(/^https?:\/\//i),
+  z
+    .string()
+    .max(2048)
+    .regex(/^\/(?![/\\])\S*$/),
+]);
+
 export const UserSchema = z.object({
   id: z.string().uuid(),
-  email: z.string().email(),
-  name: z.string().min(2),
+  email: z.string().email().max(254),
+  name: z.string().min(2).max(80),
   role: z.nativeEnum(UserRole),
   faculty: z.nativeEnum(FacultyDivision),
-  department: z.string().optional(),
-  bio: z.string().optional(),
-  avatarUrl: z.string().url().optional(),
-  skills: z.array(z.string()).default([]),
+  department: z.string().max(120).optional(),
+  bio: z.string().max(500).optional(),
+  avatarUrl: AvatarUrlSchema.optional(),
+  skills: z.array(z.string().max(32)).max(12).default([]),
   createdAt: z.date(),
   updatedAt: z.date(),
 });
@@ -62,7 +74,9 @@ export const SELF_ASSIGNABLE_ROLES = [
   UserRole.PARTNER,
 ] as const;
 
-export const isSelfAssignableRole = (role: UserRole): boolean =>
+export type SelfAssignableRole = (typeof SELF_ASSIGNABLE_ROLES)[number];
+
+export const isSelfAssignableRole = (role: UserRole): role is SelfAssignableRole =>
   (SELF_ASSIGNABLE_ROLES as readonly UserRole[]).includes(role);
 
 export const PROFILE_LIMITS = {
@@ -78,7 +92,7 @@ export const PROFILE_LIMITS = {
 
 export const UpdateProfileRequestSchema = z.object({
   name: z.string().trim().min(PROFILE_LIMITS.nameMin).max(PROFILE_LIMITS.nameMax).optional(),
-  role: z.nativeEnum(UserRole).optional(),
+  role: z.enum(SELF_ASSIGNABLE_ROLES).optional(),
   faculty: z.nativeEnum(FacultyDivision).optional(),
   department: z.string().trim().max(PROFILE_LIMITS.departmentMax).optional(),
   bio: z.string().trim().max(PROFILE_LIMITS.bioMax).optional(),
@@ -98,7 +112,7 @@ export const UpdateProfileRequestSchema = z.object({
   country: CountryCodeSchema.nullable().optional(),
   languages: ProfileLanguagesSchema.optional(),
   links: ProfileLinksSchema.optional(),
-  openTo: z.array(z.nativeEnum(OpenToOption)).optional(),
+  openTo: z.array(z.nativeEnum(OpenToOption)).max(Object.values(OpenToOption).length).optional(),
 });
 
 export type UpdateProfileRequestDto = z.infer<typeof UpdateProfileRequestSchema>;
@@ -112,34 +126,39 @@ export const AVATAR_LIMITS = {
 
 export type AvatarMimeType = (typeof AVATAR_LIMITS.mimeTypes)[number];
 
+const MAX_AVATAR_BASE64_LENGTH = Math.ceil((AVATAR_LIMITS.maxBytes * 4) / 3) + 64;
+
 export const UploadAvatarRequestSchema = z.object({
-  image: z.string().startsWith('data:image/'),
+  image: z
+    .string()
+    .max(MAX_AVATAR_BASE64_LENGTH)
+    .regex(/^data:image\/(?:png|jpeg|webp);base64,[A-Za-z0-9+/]+=*$/),
 });
 
 export type UploadAvatarRequestDto = z.infer<typeof UploadAvatarRequestSchema>;
 
 export const ChangePasswordRequestSchema = z.object({
-  currentPassword: z.string().optional(),
-  newPassword: z.string().min(PROFILE_LIMITS.passwordMin),
+  currentPassword: z.string().max(PROFILE_LIMITS.passwordMax).optional(),
+  newPassword: z.string().min(PROFILE_LIMITS.passwordMin).max(PROFILE_LIMITS.passwordMax),
 });
 
 export type ChangePasswordRequestDto = z.infer<typeof ChangePasswordRequestSchema>;
 
 const ReauthenticationFields = {
-  password: z.string().optional(),
+  password: z.string().max(PROFILE_LIMITS.passwordMax).optional(),
   code: z.string().trim().min(6).max(20).optional(),
-  googleCredential: z.string().min(1).optional(),
+  googleCredential: z.string().min(1).max(8192).optional(),
 };
 
 export const DeleteAccountRequestSchema = z.object({
-  confirmation: z.string().min(1),
+  confirmation: z.string().min(1).max(254),
   ...ReauthenticationFields,
 });
 
 export type DeleteAccountRequestDto = z.infer<typeof DeleteAccountRequestSchema>;
 
 export const RequestEmailChangeSchema = z.object({
-  newEmail: z.string().email(),
+  newEmail: z.string().email().max(254),
   ...ReauthenticationFields,
 });
 
@@ -152,8 +171,8 @@ export const AcceptTermsRequestSchema = z.object({
 export type AcceptTermsRequestDto = z.infer<typeof AcceptTermsRequestSchema>;
 
 export const LoginRequestSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(6),
+  email: z.string().email().max(254),
+  password: z.string().min(6).max(PROFILE_LIMITS.passwordMax),
 });
 
 export type LoginRequestDto = z.infer<typeof LoginRequestSchema>;
@@ -171,13 +190,13 @@ export const VerifyEmailRequestSchema = z.object({
 export type VerifyEmailRequestDto = z.infer<typeof VerifyEmailRequestSchema>;
 
 export const ForgotPasswordRequestSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().max(254),
 });
 
 export type ForgotPasswordRequestDto = z.infer<typeof ForgotPasswordRequestSchema>;
 
 export const ResetPasswordRequestSchema = z.object({
-  email: z.string().email(),
+  email: z.string().email().max(254),
   code: z.string().regex(/^\d{6}$/),
   newPassword: z.string().min(PROFILE_LIMITS.passwordMin).max(PROFILE_LIMITS.passwordMax),
 });
@@ -187,19 +206,19 @@ export type ResetPasswordRequestDto = z.infer<typeof ResetPasswordRequestSchema>
 export const TERMS_VERSION = '1.1';
 
 export const GoogleAuthRequestSchema = z.object({
-  credential: z.string().min(1),
+  credential: z.string().min(1).max(8192),
   acceptTerms: z.literal(true).optional(),
 });
 
 export type GoogleAuthRequestDto = z.infer<typeof GoogleAuthRequestSchema>;
 
 export const RegisterRequestSchema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-  name: z.string().min(2),
-  role: z.nativeEnum(UserRole).default(UserRole.STUDENT),
+  email: z.string().email().max(254),
+  password: z.string().min(PROFILE_LIMITS.passwordMin).max(PROFILE_LIMITS.passwordMax),
+  name: z.string().trim().min(PROFILE_LIMITS.nameMin).max(PROFILE_LIMITS.nameMax),
+  role: z.enum(SELF_ASSIGNABLE_ROLES).default(UserRole.STUDENT),
   faculty: z.nativeEnum(FacultyDivision).default(FacultyDivision.FIT),
-  department: z.string().optional(),
+  department: z.string().trim().max(PROFILE_LIMITS.departmentMax).optional(),
   acceptTerms: z.literal(true),
 });
 

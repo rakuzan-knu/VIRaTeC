@@ -74,8 +74,11 @@ const matches = (row: object, where: Record<string, unknown>) =>
   Object.entries(where).every(([key, expected]) => {
     const actual = (row as Record<string, unknown>)[key];
     if (expected && typeof expected === 'object' && !(expected instanceof Date)) {
-      const condition = expected as { gt?: Date; not?: null };
+      const condition = expected as { gt?: Date; lt?: number; not?: null };
       if ('gt' in condition && condition.gt) return actual instanceof Date && actual > condition.gt;
+      if ('lt' in condition && condition.lt !== undefined) {
+        return typeof actual === 'number' && actual < condition.lt;
+      }
       return true;
     }
     return actual === expected;
@@ -160,11 +163,21 @@ function fakeDatabase(users: FakeUser[]) {
         where,
         data,
       }: {
-        where: Partial<FakeEmailToken>;
-        data: Partial<FakeEmailToken>;
+        where: Record<string, unknown>;
+        data: Record<string, unknown>;
       }) => {
-        const rows = tokens.filter((row) => matches(row, where as Record<string, unknown>));
-        rows.forEach((row) => Object.assign(row, data));
+        const rows = tokens.filter((row) => matches(row, where));
+        rows.forEach((row) => {
+          for (const [key, value] of Object.entries(data)) {
+            if (value && typeof value === 'object' && 'increment' in value) {
+              (row as unknown as Record<string, number>)[key] += (
+                value as { increment: number }
+              ).increment;
+            } else {
+              (row as unknown as Record<string, unknown>)[key] = value;
+            }
+          }
+        });
         return { count: rows.length };
       },
     },

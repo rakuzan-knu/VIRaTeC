@@ -21,6 +21,7 @@ const isKnownAccount = (value: unknown): value is KnownAccount => {
 };
 
 const readKnownAccounts = (): KnownAccount[] => {
+  if (import.meta.env.SSR) return [];
   try {
     const parsed: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) ?? '[]');
     return Array.isArray(parsed) ? parsed.filter(isKnownAccount) : [];

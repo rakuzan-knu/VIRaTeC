@@ -11,7 +11,8 @@ export const readAuthNavigationState = (state: unknown): AuthNavigationState => 
     from:
       typeof record.from === 'string' &&
       record.from.startsWith('/') &&
-      !record.from.startsWith('//')
+      !record.from.startsWith('//') &&
+      !record.from.startsWith('/\\')
         ? record.from
         : undefined,
     email: typeof record.email === 'string' ? record.email : undefined,

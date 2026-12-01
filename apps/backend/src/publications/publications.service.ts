@@ -5,6 +5,7 @@ import { PrismaService } from '../prisma/prisma.service';
 import { TtlCache } from '../common/cache/ttl-cache';
 
 const CACHE_TTL_MS = 30_000;
+const PUBLICATIONS_LIST_LIMIT = 500;
 
 const toPublicationDto = (publication: Publication): PublicationDto => ({
   slug: publication.slug,
@@ -37,6 +38,7 @@ export class PublicationsService {
       const publications = await this.prisma.publication.findMany({
         where: type ? { type } : undefined,
         orderBy: { position: 'asc' },
+        take: PUBLICATIONS_LIST_LIMIT,
       });
       return publications.map(toPublicationDto);
     });

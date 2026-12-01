@@ -10,6 +10,7 @@ const performRefresh = async (): Promise<boolean> => {
 
   try {
     const { user } = await refreshSessionRequest();
+    if (!useSessionStore.getState().hasSession) return false;
     setSession(user);
     return true;
   } catch (error) {

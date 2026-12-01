@@ -1,5 +1,5 @@
 import { ForbiddenException, Injectable, NotFoundException } from '@nestjs/common';
-import type { Prisma } from '@prisma/client';
+import { Prisma } from '@prisma/client';
 import type { CursorPage, PostLikeResultDto } from '@viratec/contracts';
 import { PrismaService } from '../prisma/prisma.service';
 import { RATE_LIMITS, RateLimitService } from '../security/rate-limit.service';
@@ -104,44 +104,64 @@ export class CommunityService {
 
   async toggleLike(postId: string, userId: string): Promise<PostLikeResultDto> {
     await this.rateLimit.consume(`community:like:${userId}`, RATE_LIMITS.communityLikePerAccount);
-    const post = await this.prisma.communityPost.findUnique({
-      where: { id: postId },
-      select: { id: true },
-    });
-    if (!post) {
-      throw new NotFoundException(`Community post with ID ${postId} not found`);
-    }
 
-    return this.prisma.$transaction(async (tx) => {
-      const removed = await tx.postLike.deleteMany({ where: { postId, userId } });
-      if (removed.count > 0) {
+    try {
+      const result = await this.prisma.$transaction(async (tx) => {
+        const post = await tx.communityPost.findUnique({
+          where: { id: postId },
+          select: { id: true },
+        });
+        if (!post) {
+          throw new NotFoundException(`Community post with ID ${postId} not found`);
+        }
+
+        const removed = await tx.postLike.deleteMany({ where: { postId, userId } });
+        if (removed.count > 0) {
+          const [updated] = await tx.$queryRaw<{ likesCount: number }[]>`
+            UPDATE "community_posts"
+            SET "likesCount" = GREATEST(0, "likesCount" - 1)
+            WHERE "id" = ${postId}
+            RETURNING "likesCount"
+          `;
+          if (!updated) {
+            throw new NotFoundException(`Community post with ID ${postId} not found`);
+          }
+          return { liked: false, likesCount: updated.likesCount };
+        }
+
+        const added = await tx.postLike.createMany({
+          data: [{ postId, userId }],
+          skipDuplicates: true,
+        });
+        if (added.count === 0) {
+          const current = await tx.communityPost.findUnique({
+            where: { id: postId },
+            select: { likesCount: true },
+          });
+          if (!current) {
+            throw new NotFoundException(`Community post with ID ${postId} not found`);
+          }
+          return { liked: true, likesCount: current.likesCount };
+        }
+
         const updated = await tx.communityPost.update({
           where: { id: postId },
-          data: { likesCount: { decrement: 1 } },
+          data: { likesCount: { increment: 1 } },
           select: { likesCount: true },
         });
-        return { liked: false, likesCount: Math.max(0, updated.likesCount) };
-      }
-
-      const added = await tx.postLike.createMany({
-        data: [{ postId, userId }],
-        skipDuplicates: true,
+        return { liked: true, likesCount: updated.likesCount };
       });
-      if (added.count === 0) {
-        const current = await tx.communityPost.findUniqueOrThrow({
-          where: { id: postId },
-          select: { likesCount: true },
-        });
-        return { liked: true, likesCount: current.likesCount };
+      this.clearCache();
+      return result;
+    } catch (error: unknown) {
+      if (
+        error instanceof Prisma.PrismaClientKnownRequestError &&
+        (error.code === 'P2003' || error.code === 'P2025')
+      ) {
+        throw new NotFoundException(`Community post with ID ${postId} not found`);
       }
-
-      const updated = await tx.communityPost.update({
-        where: { id: postId },
-        data: { likesCount: { increment: 1 } },
-        select: { likesCount: true },
-      });
-      return { liked: true, likesCount: updated.likesCount };
-    });
+      throw error;
+    }
   }
 
   private async hasLiked(viewerId: string | null, postId: string) {
