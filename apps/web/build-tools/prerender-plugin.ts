@@ -155,6 +155,7 @@ export function prerenderPlugin(clientOutDir: string): Plugin {
       const inlineScripts = new Set<string>();
 
       for (const fileName of await listHtmlFiles(clientOutDir)) {
+        if (/^google[a-f0-9]+\.html$/i.test(fileName)) continue;
         const filePath = join(clientOutDir, fileName);
         const html = await readFile(filePath, 'utf8');
         if (!html.includes(EMPTY_ROOT)) {
