@@ -22,7 +22,7 @@ export function PageLayout({ header, intro, footer, children }: PageLayoutProps)
     <div className="relative isolate min-h-screen overflow-x-clip bg-viratec-bg font-viratec">
       <a
         href={`#${MAIN_CONTENT_ID}`}
-        className="sr-only rounded-full bg-viratec-lime text-sm font-medium text-viratec-ink focus:not-sr-only focus:fixed focus:px-5 focus:py-3 focus:top-3 focus:left-3 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+        className="sr-only rounded-full bg-viratec-lime text-sm font-medium text-viratec-ink focus:not-sr-only focus:fixed focus:px-5 focus:py-3 focus:top-3 focus:start-3 focus:z-50 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
       >
         {common.skipToContent}
       </a>

@@ -9,7 +9,7 @@ export function GetInvolvedSection() {
   const { getInvolved } = useHomeContent();
 
   return (
-    <section aria-labelledby="get-involved-title" className="bg-viratec-bg">
+    <section aria-labelledby="get-involved-title" className="section-bridge bg-viratec-bg">
       <div className="mx-auto max-w-[1440px] px-5 pt-20 pb-20 lg:px-[85px] lg:pt-32 lg:pb-32">
         <div className="relative isolate overflow-hidden rounded-[28px] border border-white/10 lg:rounded-[40px]">
           <ResponsiveImage

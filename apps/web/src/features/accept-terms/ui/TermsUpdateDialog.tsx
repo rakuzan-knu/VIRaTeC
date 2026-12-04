@@ -3,7 +3,7 @@ import { Link, useLocation } from 'react-router-dom';
 import { TERMS_VERSION } from '@viratec/contracts';
 import { useSessionStore } from '@/entities/session';
 import { ROUTES, stripEnglishPrefix } from '@/shared/config/routes';
-import { defineMessages, useLocalized } from '@/shared/i18n';
+import { defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';
 import { useBodyScrollLock } from '@/shared/lib';
 import { Button } from '@/shared/ui/Button';
 import { useAcceptTerms } from '../model/useAcceptTerms';
@@ -77,6 +77,7 @@ interface TermsUpdateDialogProps {
 
 export function TermsUpdateDialog({ isSigningOut, onSignOut }: TermsUpdateDialogProps) {
   const t = useLocalized(TERMS_UPDATE_MESSAGES);
+  const common = useCommonMessages();
   const ref = useRef<HTMLDialogElement>(null);
   const titleId = useId();
   const descriptionId = useId();
@@ -121,6 +122,7 @@ export function TermsUpdateDialog({ isSigningOut, onSignOut }: TermsUpdateDialog
               to={ROUTES.TERMS}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={common.opensInNewTab(t.termsLink)}
               className={LINK_CLASS}
             >
               {t.termsLink}
@@ -131,6 +133,7 @@ export function TermsUpdateDialog({ isSigningOut, onSignOut }: TermsUpdateDialog
               to={ROUTES.PRIVACY}
               target="_blank"
               rel="noopener noreferrer"
+              aria-label={common.opensInNewTab(t.privacyLink)}
               className={LINK_CLASS}
             >
               {t.privacyLink}

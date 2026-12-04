@@ -36,7 +36,7 @@ function ContactLinks() {
       <li>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="text-sm leading-5 text-viratec-cyan underline-offset-4 hover:underline"
+          className="rounded-sm text-sm leading-5 text-viratec-cyan underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-cyan"
         >
           {CONTACT_EMAIL}
         </a>
@@ -84,7 +84,7 @@ function AccordionSection({
         aria-expanded={isOpen}
         aria-controls={panelId}
         onClick={onToggle}
-        className="flex w-full cursor-pointer items-center justify-between py-5 text-base leading-[22px] font-medium text-white"
+        className="flex w-full cursor-pointer items-center justify-between rounded-md py-5 text-base leading-[22px] font-medium text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
       >
         {title}
         <img
@@ -122,7 +122,7 @@ function LanguageSelect({ label }: { label: string }) {
           onChange={(event) => {
             if (isLocale(event.target.value)) switchLanguage(event.target.value);
           }}
-          className="w-full cursor-pointer appearance-none rounded-full border border-white/10 bg-white/4 py-[11px] pe-10 ps-10 text-sm leading-5 text-white transition-colors outline-none hover:border-white/22 focus-visible:border-viratec-lime"
+          className="w-full cursor-pointer appearance-none rounded-full border border-white/10 bg-white/4 py-[11px] pe-10 ps-10 text-sm leading-5 text-white transition-colors hover:border-white/22 focus-visible:border-viratec-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
         >
           {LANGUAGES.map((option) => (
             <option
@@ -167,7 +167,11 @@ export function SiteFooter() {
       <div className="mx-auto flex max-w-[1440px] flex-col gap-10 px-5 pt-14 pb-8 min-[800px]:gap-16 min-[800px]:px-[85px] min-[800px]:pt-24 min-[800px]:pb-10">
         <div className="flex flex-col gap-8 min-[800px]:gap-14 lg:flex-row lg:justify-between">
           <div className="flex flex-col gap-5 min-[800px]:gap-6">
-            <Link to={ROUTES.HOME} aria-label={common.homeAriaLabel} className="w-fit">
+            <Link
+              to={ROUTES.HOME}
+              aria-label={common.homeAriaLabel}
+              className="w-fit rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-viratec-lime"
+            >
               <Logo className="w-[180px]" />
             </Link>
             <p className="max-w-80 text-sm leading-[22px] text-viratec-subtle">{t.tagline}</p>
@@ -219,15 +223,21 @@ export function SiteFooter() {
 
           <div className="hidden grid-cols-2 gap-x-16 gap-y-10 min-[800px]:grid min-[1400px]:flex min-[1400px]:gap-16">
             {linkGroups.map((group) => (
-              <div key={group.id} className="flex flex-col gap-4 whitespace-nowrap">
-                <p className={LABEL_CLASS}>{group.label}</p>
+              <nav
+                key={group.id}
+                aria-labelledby={`footer-heading-${group.id}`}
+                className="flex flex-col gap-4 whitespace-nowrap"
+              >
+                <h2 id={`footer-heading-${group.id}`} className={LABEL_CLASS}>
+                  {group.label}
+                </h2>
                 <ul className="flex flex-col gap-3">
                   <GroupLinks group={group} />
                 </ul>
-              </div>
+              </nav>
             ))}
             <div className="flex flex-col gap-4">
-              <p className={LABEL_CLASS}>{t.contact}</p>
+              <h2 className={LABEL_CLASS}>{t.contact}</h2>
               <ul className="flex flex-col gap-3">
                 <ContactLinks />
               </ul>
@@ -265,7 +275,10 @@ export function SiteFooter() {
           <ul className="flex flex-wrap gap-x-6 gap-y-2">
             {legalLinks.map((link) => (
               <li key={link.to}>
-                <Link to={link.to} className="transition-colors hover:text-white">
+                <Link
+                  to={link.to}
+                  className="rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+                >
                   {link.label}
                 </Link>
               </li>
@@ -275,7 +288,7 @@ export function SiteFooter() {
                 type="button"
                 aria-keyshortcuts={HOTKEYS.help.aria}
                 onClick={() => openShortcutsHelp(true)}
-                className="cursor-pointer transition-colors hover:text-white"
+                className="cursor-pointer rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
               >
                 {t.keyboardShortcuts}
               </button>

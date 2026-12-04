@@ -5,13 +5,16 @@ import {
   isModalOpen,
   isPlainKeyEvent,
   matchesHotkey,
+  useShortcutsHelpStore,
   type Hotkey,
 } from './shortcuts';
 
 const isSiteEditorOpen = () => useContentPreviewStore.getState().enabled;
 
 export const isHotkeyAllowed = (event: KeyboardEvent) =>
-  isPlainKeyEvent(event) && !isSiteEditorOpen();
+  isPlainKeyEvent(event) &&
+  !isSiteEditorOpen() &&
+  useShortcutsHelpStore.getState().singleKeyEnabled;
 
 export const isModHotkeyAllowed = (event: KeyboardEvent) =>
   isActionableKeyEvent(event) && !isModalOpen() && !isSiteEditorOpen();

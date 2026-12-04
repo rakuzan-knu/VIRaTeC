@@ -67,12 +67,34 @@ export const isPlainKeyEvent = (event: KeyboardEvent) =>
   !isTextInput(event.target) &&
   !isModalOpen();
 
+const SINGLE_KEY_STORAGE_KEY = 'viratec-single-key-shortcuts';
+
+const readSingleKeyPreference = () => {
+  if (typeof window === 'undefined') return true;
+  try {
+    return window.localStorage.getItem(SINGLE_KEY_STORAGE_KEY) !== 'false';
+  } catch {
+    return true;
+  }
+};
+
 interface ShortcutsHelpState {
   isOpen: boolean;
   setOpen: (isOpen: boolean) => void;
+  singleKeyEnabled: boolean;
+  setSingleKeyEnabled: (enabled: boolean) => void;
 }
 
 export const useShortcutsHelpStore = create<ShortcutsHelpState>((set) => ({
   isOpen: false,
   setOpen: (isOpen) => set({ isOpen }),
+  singleKeyEnabled: readSingleKeyPreference(),
+  setSingleKeyEnabled: (singleKeyEnabled) => {
+    try {
+      window.localStorage.setItem(SINGLE_KEY_STORAGE_KEY, String(singleKeyEnabled));
+    } catch {
+      // Ignore storage errors in restricted environments.
+    }
+    set({ singleKeyEnabled });
+  },
 }));

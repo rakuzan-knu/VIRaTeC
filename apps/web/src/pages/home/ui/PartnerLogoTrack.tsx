@@ -1,4 +1,5 @@
 import type { PartnerLogo } from '@/entities/partner';
+import { useCommonMessages } from '@/shared/i18n';
 import { cn } from '@/shared/lib';
 
 const ITEM_CLASS =
@@ -10,6 +11,7 @@ interface PartnerLogoTrackProps {
 }
 
 export function PartnerLogoTrack({ partners, isClone = false }: PartnerLogoTrackProps) {
+  const common = useCommonMessages();
   return (
     <ul aria-hidden={isClone || undefined} className="flex shrink-0">
       {partners.map((partner) => {
@@ -47,6 +49,7 @@ export function PartnerLogoTrack({ partners, isClone = false }: PartnerLogoTrack
                 href={partner.website}
                 target="_blank"
                 rel="noopener noreferrer"
+                aria-label={common.opensInNewTab(partner.name)}
                 tabIndex={isClone ? -1 : undefined}
                 className={cn(
                   ITEM_CLASS,

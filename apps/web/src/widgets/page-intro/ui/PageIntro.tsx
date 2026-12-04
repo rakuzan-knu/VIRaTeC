@@ -104,7 +104,7 @@ export function PageIntro({
         {eyebrow && <Eyebrow>{eyebrow}</Eyebrow>}
         <h1
           dir="auto"
-          className="max-w-[1080px] font-display text-[44px] leading-[46px] font-medium tracking-[-0.035em] text-white lg:text-[88px] lg:leading-[88px]"
+          className="max-w-[780px] font-display text-[44px] leading-[46px] font-medium tracking-[-0.035em] text-white lg:text-[88px] lg:leading-[88px]"
         >
           <SplitWords text={title} />
           {accent && (

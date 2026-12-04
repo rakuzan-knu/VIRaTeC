@@ -137,9 +137,9 @@ export function LoginForm({ socialAuth }: LoginFormProps) {
       <BrandLogo className="mx-auto h-[100px] w-[280px] lg:h-[clamp(44px,8svh,100px)] lg:w-[clamp(124px,22.4svh,280px)]" />
 
       <div className="space-y-2">
-        <h2 className="text-[34px] lg:text-[clamp(32px,5svh,44px)] font-medium leading-[1.05] tracking-[-0.045em] text-auth-heading">
+        <h1 className="text-[34px] lg:text-[clamp(32px,5svh,44px)] font-medium leading-[1.05] tracking-[-0.045em] text-auth-heading">
           {t.title}
-        </h2>
+        </h1>
         <p className="text-sm text-auth-muted">{t.subtitle}</p>
       </div>
 
@@ -212,9 +212,13 @@ export function LoginForm({ socialAuth }: LoginFormProps) {
                 type="button"
                 onClick={() => setShowPassword((prev) => !prev)}
                 aria-label={showPassword ? common.hidePassword : common.showPassword}
-                className="flex size-10 cursor-pointer items-center justify-center rounded-md text-auth-muted hover:text-auth-navy"
+                className="flex size-10 cursor-pointer items-center justify-center rounded-md text-auth-muted hover:text-auth-navy focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-auth-progress"
               >
-                {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                {showPassword ? (
+                  <EyeOff aria-hidden="true" className="w-4 h-4" />
+                ) : (
+                  <Eye aria-hidden="true" className="w-4 h-4" />
+                )}
               </button>
             </Tooltip>
           </div>

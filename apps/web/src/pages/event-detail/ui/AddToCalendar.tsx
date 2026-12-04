@@ -1,5 +1,6 @@
 import { CalendarPlus } from 'lucide-react';
 import { googleCalendarUrl, icsDownloadHref, type LocalizedEvent } from '@/entities/event';
+import { useCommonMessages } from '@/shared/i18n';
 import { useEventDetailMessages } from '../model/messages';
 
 const LINK_CLASS =
@@ -7,6 +8,7 @@ const LINK_CLASS =
 
 export function AddToCalendar({ event }: { event: LocalizedEvent }) {
   const t = useEventDetailMessages();
+  const common = useCommonMessages();
 
   return (
     <div className="flex flex-col gap-1 border-t border-white/8 pt-4">
@@ -19,6 +21,7 @@ export function AddToCalendar({ event }: { event: LocalizedEvent }) {
           href={googleCalendarUrl(event)}
           target="_blank"
           rel="noopener noreferrer"
+          aria-label={common.opensInNewTab(t.googleCalendar)}
           className={LINK_CLASS}
         >
           {t.googleCalendar}

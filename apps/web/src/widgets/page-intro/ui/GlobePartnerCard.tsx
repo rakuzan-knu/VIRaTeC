@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef } from 'react';
+import { useEffect, useId, useRef, useState, type PointerEvent } from 'react';
 import { ChevronLeft, ChevronRight, X } from 'lucide-react';
 import { PartnerSummary, usePartnerNames } from '@/entities/partner';
 import { useCommonMessages } from '@/shared/i18n';
@@ -29,10 +29,54 @@ export function GlobePartnerCard({
 }: GlobePartnerCardProps) {
   const titleId = useId();
   const cardRef = useRef<HTMLElement>(null);
+  const dragRef = useRef<{
+    pointerId: number;
+    startX: number;
+    startY: number;
+    originX: number;
+    originY: number;
+  } | null>(null);
+  const [offset, setOffset] = useState({ x: 0, y: 0 });
+  const [isDragging, setIsDragging] = useState(false);
   const t = useGlobeMessages();
   const common = useCommonMessages();
   const name = usePartnerNames()(partner.name);
   const isDesktop = useIsDesktop();
+
+  const handlePointerDown = (event: PointerEvent<HTMLElement>) => {
+    if (event.button !== 0) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest('button, a, input, select, textarea')
+    ) {
+      return;
+    }
+    event.currentTarget.setPointerCapture(event.pointerId);
+    dragRef.current = {
+      pointerId: event.pointerId,
+      startX: event.clientX,
+      startY: event.clientY,
+      originX: offset.x,
+      originY: offset.y,
+    };
+    setIsDragging(true);
+  };
+
+  const handlePointerMove = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    setOffset({
+      x: drag.originX + (event.clientX - drag.startX),
+      y: drag.originY + (event.clientY - drag.startY),
+    });
+  };
+
+  const handlePointerUp = (event: PointerEvent<HTMLElement>) => {
+    const drag = dragRef.current;
+    if (!drag || drag.pointerId !== event.pointerId) return;
+    dragRef.current = null;
+    setIsDragging(false);
+  };
 
   useEffect(() => {
     cardRef.current?.focus({ preventScroll: true });
@@ -100,14 +144,23 @@ export function GlobePartnerCard({
     );
   }
 
+  const isMoved = offset.x !== 0 || offset.y !== 0;
+
   return (
     <section
       ref={cardRef}
       tabIndex={-1}
       aria-labelledby={titleId}
-      className="intro-globe-card intro-globe-panel flex w-[340px] flex-col gap-3 rounded-[24px] border border-white/10 bg-viratec-sheet p-5 outline-hidden"
+      onPointerDown={handlePointerDown}
+      onPointerMove={handlePointerMove}
+      onPointerUp={handlePointerUp}
+      onPointerCancel={handlePointerUp}
+      style={isMoved ? { translate: `${offset.x}px calc(-50% + ${offset.y}px)` } : undefined}
+      className={`intro-globe-card intro-globe-panel flex w-[340px] flex-col gap-3 rounded-[24px] border border-white/10 bg-viratec-sheet p-5 outline-hidden select-none ${
+        isDragging ? 'cursor-grabbing shadow-2xl' : 'cursor-grab'
+      }`}
     >
-      <span aria-hidden="true" className="intro-globe-leader" />
+      {!isMoved && <span aria-hidden="true" className="intro-globe-leader" />}
       <div className="flex items-start justify-between gap-3">
         <h2
           id={titleId}

@@ -19,7 +19,7 @@ export function ResearchSection() {
   const { research } = useHomeContent();
 
   return (
-    <section aria-labelledby="research-title" className="bg-viratec-deep">
+    <section aria-labelledby="research-title" className="section-bridge bg-viratec-deep">
       <div className={SECTION_CONTAINER_CLASS}>
         <div className="flex items-end justify-between gap-10">
           <div className="flex flex-col gap-4 lg:gap-5">
@@ -39,7 +39,7 @@ export function ResearchSection() {
               <Link
                 to={project.to}
                 onPointerMove={trackSpotlight}
-                className={`${CARD_CLASS} ${CARD_LINK_CLASS} h-full gap-4 lg:min-h-[400px] lg:gap-5`}
+                className={`${CARD_CLASS} ${CARD_LINK_CLASS} h-full gap-4 transition-transform duration-300 ease-apple hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-[400px] lg:gap-5`}
               >
                 <h3 className="font-display text-[26px] leading-[30px] font-medium tracking-[-0.025em] text-white lg:text-[34px] lg:leading-[38px]">
                   {project.title}
@@ -53,7 +53,7 @@ export function ResearchSection() {
                     aria-hidden="true"
                     className="flex size-10 items-center justify-center rounded-full border border-white/14 text-white transition-colors duration-200 group-hover/card:border-viratec-lime group-hover/card:bg-viratec-lime group-hover/card:text-viratec-ink"
                   >
-                    <ArrowRight className="size-[18px]" />
+                    <ArrowRight className="size-[18px] rtl:rotate-180" />
                   </span>
                 </span>
               </Link>
@@ -61,7 +61,7 @@ export function ResearchSection() {
           ))}
         </ul>
 
-        <div className="flex flex-col gap-6 rounded-[28px] border border-white/10 bg-viratec-bg px-6 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:rounded-[36px] lg:px-14 lg:py-14">
+        <div className="atlas-card flex flex-col gap-6 rounded-[28px] border border-transparent bg-viratec-bg px-6 py-8 lg:flex-row lg:items-center lg:justify-between lg:gap-12 lg:rounded-[36px] lg:px-14 lg:py-14">
           <div className="flex flex-col gap-3.5 lg:max-w-[640px] lg:gap-4">
             <h3 className="font-display text-[28px] leading-[34px] font-medium tracking-[-0.025em] text-white lg:text-[40px] lg:leading-[46px]">
               {research.highlightTitle}

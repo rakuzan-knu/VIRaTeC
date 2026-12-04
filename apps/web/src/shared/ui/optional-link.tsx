@@ -42,13 +42,19 @@ export function OptionalLink({
   if (showTooltip) {
     return (
       <Tooltip text={common.unavailable(label)}>
-        <span
-          role="img"
+        <button
+          type="button"
+          aria-disabled="true"
           aria-label={common.unavailable(label)}
-          className={cn(className, 'cursor-not-allowed opacity-45', unavailableClassName)}
+          onClick={(event) => event.preventDefault()}
+          className={cn(
+            className,
+            'cursor-not-allowed opacity-45 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-cyan',
+            unavailableClassName,
+          )}
         >
           {children}
-        </span>
+        </button>
       </Tooltip>
     );
   }

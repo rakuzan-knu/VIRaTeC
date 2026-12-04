@@ -32,6 +32,7 @@ const SHORTCUTS_MESSAGES = defineMessages({
     title: 'Keyboard shortcuts',
     description:
       'Single-key shortcuts are paused while you type in a field. Ctrl/⌘ shortcuts work everywhere.',
+    enableSingleKey: 'Enable single-key shortcuts',
     general: 'General',
     navigation: 'Go to',
     page: 'On this page',
@@ -56,6 +57,7 @@ const SHORTCUTS_MESSAGES = defineMessages({
     title: 'Гарячі клавіші',
     description:
       'Однолітерні клавіші не діють, поки ви вводите текст у поле. Комбінації з Ctrl/⌘ працюють завжди.',
+    enableSingleKey: 'Увімкнути однолітерні скорочення',
     general: 'Загальні',
     navigation: 'Перейти до',
     page: 'На цій сторінці',
@@ -80,6 +82,7 @@ const SHORTCUTS_MESSAGES = defineMessages({
     title: 'Tastenkürzel',
     description:
       'Einzeltasten-Kürzel sind pausiert, während Sie in ein Feld tippen. Strg/⌘-Kürzel funktionieren überall.',
+    enableSingleKey: 'Einzeltasten-Kürzel aktivieren',
     general: 'Allgemein',
     navigation: 'Gehe zu',
     page: 'Auf dieser Seite',
@@ -104,6 +107,7 @@ const SHORTCUTS_MESSAGES = defineMessages({
     title: 'Raccourcis clavier',
     description:
       'Les raccourcis à une touche sont suspendus pendant la saisie dans un champ. Les raccourcis Ctrl/⌘ fonctionnent partout.',
+    enableSingleKey: 'Activer les raccourcis à une touche',
     general: 'Général',
     navigation: 'Aller à',
     page: 'Sur cette page',
@@ -128,6 +132,7 @@ const SHORTCUTS_MESSAGES = defineMessages({
     title: 'اختصارات لوحة المفاتيح',
     description:
       'تتوقف اختصارات المفتاح الواحد مؤقتًا أثناء الكتابة في حقل. اختصارات Ctrl/⌘ تعمل في كل مكان.',
+    enableSingleKey: 'تفعيل اختصارات المفتاح الواحد',
     general: 'عام',
     navigation: 'الانتقال إلى',
     page: 'في هذه الصفحة',
@@ -200,6 +205,8 @@ export function KeyboardShortcuts() {
   const navigate = useNavigate();
   const isOpen = useShortcutsHelpStore((state) => state.isOpen);
   const setOpen = useShortcutsHelpStore((state) => state.setOpen);
+  const singleKeyEnabled = useShortcutsHelpStore((state) => state.singleKeyEnabled);
+  const setSingleKeyEnabled = useShortcutsHelpStore((state) => state.setSingleKeyEnabled);
   const t = useLocalized(SHORTCUTS_MESSAGES);
   const common = useCommonMessages();
 
@@ -256,6 +263,15 @@ export function KeyboardShortcuts() {
       closeLabel={common.close}
       onClose={() => setOpen(false)}
     >
+      <label className="flex min-h-9 cursor-pointer items-center gap-3 rounded-xl border border-white/10 bg-white/5 px-3.5 py-2.5 text-[14px] text-white">
+        <input
+          type="checkbox"
+          checked={singleKeyEnabled}
+          onChange={(event) => setSingleKeyEnabled(event.target.checked)}
+          className="size-5 shrink-0 cursor-pointer accent-viratec-lime focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-cyan"
+        />
+        <span>{t.enableSingleKey}</span>
+      </label>
       <ShortcutGroup
         title={t.general}
         then={t.sequenceThen}

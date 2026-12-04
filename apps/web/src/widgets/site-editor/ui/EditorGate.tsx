@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useId, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import { ShieldAlert, ShieldCheck } from 'lucide-react';
 import { useQueryClient } from '@tanstack/react-query';
@@ -22,20 +22,28 @@ function GateCard({
   text: string;
   children?: ReactNode;
 }) {
+  const titleId = useId();
+  const textId = useId();
+
   return (
     <section
       {...{ [EDITOR_ROOT_ATTRIBUTE]: '' }}
       role="dialog"
       aria-modal="false"
-      aria-label={title}
+      aria-labelledby={titleId}
+      aria-describedby={textId}
       className="pointer-events-auto fixed top-[128px] right-3 left-3 z-[2147483003] xl:top-[152px] flex flex-col gap-4 rounded-3xl border border-white/12 bg-viratec-deep p-6 shadow-[0_24px_60px_rgba(0,0,0,0.5)] sm:left-auto sm:w-[400px]"
     >
       <span className="flex size-11 items-center justify-center rounded-2xl bg-white/6">
         <Icon aria-hidden="true" className="size-5 text-viratec-cyan" />
       </span>
       <div className="flex flex-col gap-1.5">
-        <h2 className="text-[19px] font-medium text-text-primary">{title}</h2>
-        <p className="text-[14px] leading-6 text-text-muted">{text}</p>
+        <h2 id={titleId} className="text-[19px] font-medium text-text-primary">
+          {title}
+        </h2>
+        <p id={textId} className="text-[14px] leading-6 text-text-muted">
+          {text}
+        </p>
       </div>
       {children}
     </section>

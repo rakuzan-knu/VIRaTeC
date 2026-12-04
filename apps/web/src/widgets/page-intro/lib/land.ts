@@ -133,7 +133,11 @@ function traceLand(context: CanvasRenderingContext2D, chains: Chain[], radius: n
           next = candidate;
         }
       }
-      context.arc(0, 0, radius, -exit.angle, -exit.angle - smallestGap, true);
+      if (smallestGap <= Math.PI) {
+        context.arc(0, 0, radius, -exit.angle, -exit.angle - smallestGap, true);
+      } else {
+        context.arc(0, 0, radius, -exit.angle, -exit.angle + (FULL_TURN - smallestGap), false);
+      }
       if (next === start) break;
       chain = next;
     }
@@ -148,11 +152,15 @@ function paintNight(
   color: string,
   caps: Vector[][],
 ) {
-  shade ??= document.createElement('canvas').getContext('2d');
-  if (!shade) return;
+  if (!shade) {
+    shade = document.createElement('canvas').getContext('2d');
+    if (!shade) return;
+    shade.canvas.width = SHADE_SIZE;
+    shade.canvas.height = SHADE_SIZE;
+  }
   const center = SHADE_SIZE / 2;
-  shade.canvas.width = SHADE_SIZE;
-  shade.canvas.height = SHADE_SIZE;
+  shade.setTransform(1, 0, 0, 1, 0, 0);
+  shade.clearRect(0, 0, SHADE_SIZE, SHADE_SIZE);
   shade.translate(center, center);
   shade.fillStyle = color;
   shade.globalAlpha = NIGHT_BAND_ALPHA;
@@ -173,15 +181,18 @@ export function drawGlobe(
 ) {
   const radius = RADIUS * camera.zoom * scale;
   const land = camera.zoom < DETAIL_ZOOM ? OVERVIEW_LAND : LAND;
-  const chains = land.flatMap((ring) => clipRing(ring, camera));
+  const ringChainsList = land.map((ring) => clipRing(ring, camera));
   context.save();
   context.beginPath();
   context.arc(0, 0, RADIUS * scale, 0, FULL_TURN);
   context.clip();
-  context.beginPath();
-  traceLand(context, chains, radius);
   context.fillStyle = colors.fill;
-  context.fill('evenodd');
+  for (const ringChains of ringChainsList) {
+    if (ringChains.length === 0) continue;
+    context.beginPath();
+    traceLand(context, ringChains, radius);
+    context.fill();
+  }
   if (layers.traceBorders) {
     context.globalAlpha = BORDER_ALPHA * Math.min(1, Math.max(0, camera.zoom - BORDER_ZOOM_START));
     context.strokeStyle = colors.coast;
@@ -192,9 +203,11 @@ export function drawGlobe(
     context.globalAlpha = 1;
   }
   context.beginPath();
-  for (const chain of chains) {
-    traceChain(context, chain, radius, true);
-    if (!chain.entry) context.closePath();
+  for (const ringChains of ringChainsList) {
+    for (const chain of ringChains) {
+      traceChain(context, chain, radius, true);
+      if (!chain.entry) context.closePath();
+    }
   }
   context.strokeStyle = colors.coast;
   context.lineWidth = Math.max(0.7, 0.28 * scale);

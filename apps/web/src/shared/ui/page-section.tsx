@@ -14,7 +14,7 @@ interface PageSectionProps extends ComponentProps<'section'> {
 
 const TONE_CLASS: Record<SectionTone, string> = {
   base: '',
-  surface: 'field-divider',
+  surface: 'field-divider section-bridge',
   none: '',
 };
 

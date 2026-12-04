@@ -98,7 +98,7 @@ export function AuthLayout({
 
   return (
     <main className="min-h-svh w-full bg-auth-navy bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-auth-progress/40 via-auth-navy to-auth-navy p-4 sm:p-6 lg:min-h-svh lg:p-[clamp(12px,2svh,32px)] flex items-center justify-center">
-      <div className="w-full lg:min-h-[calc(100svh-2*clamp(12px,2svh,32px))] bg-white rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-2xl p-2 sm:p-8 lg:p-[clamp(10px,2svh,32px)]">
+      <div className="w-full lg:min-h-[calc(100svh-2*clamp(12px,2svh,32px))] bg-white [color-scheme:light] rounded-3xl overflow-hidden grid grid-cols-1 lg:grid-cols-12 shadow-2xl p-2 sm:p-8 lg:p-[clamp(10px,2svh,32px)]">
         {/* Left Side Visual Banner */}
         <div className="hidden lg:col-span-6 relative bg-auth-banner p-14 lg:p-[clamp(24px,5svh,56px)] lg:flex flex-col justify-between overflow-hidden rounded-2xl">
           <AuthBannerArt />
@@ -106,18 +106,18 @@ export function AuthLayout({
           <div className="relative z-10">
             <Link
               to={ROUTES.HOME}
-              className="mb-[clamp(12px,3svh,40px)] flex min-h-6 w-fit items-center gap-1.5 text-sm font-medium text-white/70 transition-colors hover:text-white"
+              className="mb-[clamp(12px,3svh,40px)] flex min-h-6 w-fit items-center gap-1.5 rounded-md text-sm font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
             >
-              <ArrowLeft aria-hidden="true" className="size-4" />
+              <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
               {t.backToHome}
             </Link>
             <span className="font-auth text-[11px] font-medium leading-[16.5px] tracking-[1.76px] text-auth-accent uppercase">
               {eyebrow ?? t.eyebrow}
             </span>
-            <h1 className="font-auth mt-6 lg:mt-[clamp(12px,2.5svh,24px)] text-[52px] lg:text-[clamp(40px,7svh,62px)] font-medium text-white leading-[65px] lg:leading-[1.05] tracking-[-0.05em]">
+            <p className="font-auth mt-6 lg:mt-[clamp(12px,2.5svh,24px)] text-[52px] lg:text-[clamp(40px,7svh,62px)] font-medium text-white leading-[65px] lg:leading-[1.05] tracking-[-0.05em]">
               {resolvedTitle} <br />
               <span className="text-auth-accent">{resolvedAccent}</span>
-            </h1>
+            </p>
             <p className="mt-6 lg:mt-[clamp(12px,2.5svh,24px)] text-[17px] text-slate-300 leading-relaxed max-w-md">
               {description ?? t.description}
             </p>

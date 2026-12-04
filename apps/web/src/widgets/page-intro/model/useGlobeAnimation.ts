@@ -59,6 +59,8 @@ const MAX_ZOOM = 12;
 const BORDERS_ZOOM = 1.2;
 const NIGHT_REFRESH_MS = 60_000;
 const ZOOM_FACTOR = 1.6;
+const WHEEL_ZOOM_SENSITIVITY = 0.004;
+const MAX_WHEEL_DELTA = 120;
 const KEY_STEP_DEGREES = 12;
 const IDLE_FRAME_MS = 1000 / 30;
 const IDLE_DELAY_MS = 2500;
@@ -96,6 +98,7 @@ export function useGlobeAnimation({
   onInteract,
 }: GlobeAnimationOptions) {
   const rootRef = useRef<HTMLDivElement>(null);
+  const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const clipRef = useRef<SVGCircleElement>(null);
   const gridRef = useRef<SVGGElement>(null);
@@ -174,11 +177,8 @@ export function useGlobeAnimation({
         paths.forEach((path, index) => group.children[index]?.setAttribute('d', path));
       };
       const { zoom } = motion.view;
-      const isInside = (x: number, y: number) => zoom < 1.01 || Math.hypot(x, y) < RADIUS;
-      clipRef.current?.setAttribute(
-        'r',
-        String(Math.max(RADIUS, VIEW_SIZE / 2 - (zoom - 1) * RADIUS)),
-      );
+      const isInside = (x: number, y: number) => Math.hypot(x, y) < RADIUS;
+      clipRef.current?.setAttribute('r', String(RADIUS));
       setPaths(gridRef.current, frame.grid);
       setPaths(arcsRef.current, frame.arcs);
       setPaths(cometsRef.current, frame.arcs);
@@ -350,8 +350,20 @@ export function useGlobeAnimation({
       },
       () => undefined,
     );
+    const surface = surfaceRef.current;
+    const handleWheel = (event: WheelEvent) => {
+      if (event.deltaY === 0) return;
+      event.preventDefault();
+      const factor = Math.exp(-event.deltaY * 0.002);
+      motion.target = null;
+      motion.view.zoom = clamp(motion.view.zoom * factor, 1, MAX_ZOOM);
+      motion.idleUntil = performance.now() + IDLE_DELAY_MS;
+      needsRender = true;
+    };
+
     intersection.observe(root);
     resize.observe(root);
+    surface?.addEventListener('wheel', handleWheel, { passive: false });
     document.addEventListener('visibilitychange', handleVisibilityChange);
     play();
 
@@ -360,6 +372,7 @@ export function useGlobeAnimation({
       pause();
       intersection.disconnect();
       resize.disconnect();
+      surface?.removeEventListener('wheel', handleWheel);
       root.removeAttribute('data-offscreen');
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
@@ -410,6 +423,30 @@ export function useGlobeAnimation({
     const { target, view } = motionRef.current;
     steer({ zoom: clamp((target ?? view).zoom * ZOOM_FACTOR ** direction, 1, MAX_ZOOM) });
   };
+
+  useEffect(() => {
+    const surface = surfaceRef.current;
+    if (!surface) return;
+
+    const handleWheel = (event: WheelEvent) => {
+      if (!event.ctrlKey && !event.metaKey) return;
+      event.preventDefault();
+      const unit =
+        event.deltaMode === WheelEvent.DOM_DELTA_LINE
+          ? 16
+          : event.deltaMode === WheelEvent.DOM_DELTA_PAGE
+            ? 400
+            : 1;
+      const delta = clamp(event.deltaY * unit, -MAX_WHEEL_DELTA, MAX_WHEEL_DELTA);
+      const factor = Math.exp(-delta * WHEEL_ZOOM_SENSITIVITY);
+      const { target, view } = motionRef.current;
+      onInteract();
+      steer({ zoom: clamp((target ?? view).zoom * factor, 1, MAX_ZOOM) });
+    };
+
+    surface.addEventListener('wheel', handleWheel, { passive: false });
+    return () => surface.removeEventListener('wheel', handleWheel);
+  }, []);
 
   const flyTo = (indices: number[]) => {
     const { view } = motionRef.current;
@@ -532,6 +569,7 @@ export function useGlobeAnimation({
   return {
     refs: {
       rootRef,
+      surfaceRef,
       canvasRef,
       clipRef,
       gridRef,

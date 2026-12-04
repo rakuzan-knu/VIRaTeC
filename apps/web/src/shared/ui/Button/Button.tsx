@@ -44,7 +44,7 @@ export function Button({
         <span
           aria-hidden="true"
           className={cn(
-            'shrink-0 font-normal',
+            'inline-block shrink-0 font-normal rtl:rotate-180',
             arrowClasses[size],
             'leading-none',
             loading && 'opacity-0',

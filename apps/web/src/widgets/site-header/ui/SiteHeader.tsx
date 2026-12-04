@@ -7,7 +7,6 @@ import { useNavigation } from '@/shared/config/navigation';
 import { useCommonMessages, useLocalized, defineMessages } from '@/shared/i18n';
 import { Logo } from '@/shared/ui/logo';
 import { linkButtonClassName } from '@/shared/ui/link-button';
-import { Tooltip } from '@/shared/ui/Tooltip';
 import burgerIcon from '@/shared/assets/icons/burger.svg';
 import { DesktopNavDropdown } from './DesktopNavDropdown';
 import { MobileMenu } from './MobileMenu';
@@ -74,7 +73,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
     <>
       <header
         className={cn(
-          'fixed inset-x-0 top-0 z-40 font-viratec transition-transform duration-500 ease-apple [view-transition-name:site-header] focus-within:translate-y-0 motion-reduce:transition-none',
+          'group fixed inset-x-0 top-0 z-40 font-viratec transition-transform duration-500 ease-apple [view-transition-name:site-header] focus-within:translate-y-0 motion-reduce:transition-none',
           isHidden && openDropdown === null && !isMobileMenuOpen && '-translate-y-full',
           className,
         )}
@@ -82,10 +81,10 @@ export function SiteHeader({ className }: SiteHeaderProps) {
         <div
           aria-hidden="true"
           className={cn(
-            'absolute inset-0 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-apple',
+            'absolute inset-0 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-apple after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-white/20 after:to-transparent after:transition-opacity after:duration-300',
             isScrolled
-              ? 'border-white/8 bg-viratec-bg/72 backdrop-blur-xl backdrop-saturate-150'
-              : 'border-transparent bg-transparent',
+              ? 'border-white/10 bg-viratec-bg/84 backdrop-blur-xl backdrop-saturate-180 after:opacity-100'
+              : 'border-transparent bg-gradient-to-b from-viratec-bg/75 to-transparent after:opacity-0 group-focus-within:border-white/10 group-focus-within:bg-viratec-bg/88 group-focus-within:backdrop-blur-xl group-focus-within:after:opacity-100',
           )}
         />
         <div
@@ -159,18 +158,16 @@ export function SiteHeader({ className }: SiteHeaderProps) {
             </Link>
           </div>
 
-          <Tooltip text={t.openMenu} placement="bottom" className="-me-2 desktop-nav:hidden">
-            <button
-              type="button"
-              aria-label={t.openMenu}
-              aria-expanded={isMobileMenuOpen}
-              aria-controls="mobile-menu"
-              onClick={() => setIsMobileMenuOpen(true)}
-              className="flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-viratec-lime"
-            >
-              <img src={burgerIcon} alt="" />
-            </button>
-          </Tooltip>
+          <button
+            type="button"
+            aria-label={t.openMenu}
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-menu"
+            onClick={() => setIsMobileMenuOpen(true)}
+            className="-me-2 flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime desktop-nav:hidden"
+          >
+            <img src={burgerIcon} alt="" />
+          </button>
         </div>
       </header>
 

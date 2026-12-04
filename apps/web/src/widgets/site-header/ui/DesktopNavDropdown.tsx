@@ -48,7 +48,7 @@ export function DesktopNavDropdown({
           isOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
         )}
       >
-        <ul className="flex flex-col gap-0.5 rounded-[24px] border border-white/10 bg-viratec-dropdown p-2 shadow-overlay">
+        <ul className="flex flex-col gap-0.5 rounded-[24px] border border-white/15 bg-[#061a39]/95 p-2 shadow-overlay backdrop-blur-xl">
           {group.items.map((item) => (
             <li key={item.to}>
               <Link
@@ -60,7 +60,7 @@ export function DesktopNavDropdown({
                   {item.label}
                   <ArrowRight
                     aria-hidden="true"
-                    className="size-4 -translate-x-1 text-viratec-accent opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100"
+                    className="size-4 -translate-x-1 text-viratec-accent opacity-0 transition-[opacity,translate] duration-200 group-hover:translate-x-0 group-hover:opacity-100 group-focus-visible:translate-x-0 group-focus-visible:opacity-100 rtl:translate-x-1 rtl:rotate-180 rtl:group-hover:translate-x-0 rtl:group-focus-visible:translate-x-0"
                   />
                 </span>
                 {item.description && (

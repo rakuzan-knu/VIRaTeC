@@ -1,6 +1,8 @@
+import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
+import { Check, Copy } from 'lucide-react';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/shared/config/navigation';
-import { useCommonMessages } from '@/shared/i18n';
+import { defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';
 import { OptionalLink } from '@/shared/ui/optional-link';
 import { CardLinkLabel } from '@/shared/ui/card-link-label';
 import { ResponsiveImage } from '@/shared/ui/responsive-image';
@@ -32,10 +34,35 @@ const SOCIALS: { key: SocialKey; href: string | null; badge: string | null }[] =
 const mailtoWithSubject = (subject: string) =>
   `mailto:${CONTACT_EMAIL}?subject=${encodeURIComponent(subject)}`;
 
+const COPY_MESSAGES = defineMessages({
+  en: { copyEmail: 'Copy email', copied: 'Email copied' },
+  uk: { copyEmail: 'Скопіювати email', copied: 'Email скопійовано' },
+  de: { copyEmail: 'E-Mail kopieren', copied: 'E-Mail kopiert' },
+  fr: { copyEmail: 'Copier l’e-mail', copied: 'E-mail copié' },
+  ar: { copyEmail: 'نسخ البريد الإلكتروني', copied: 'تم نسخ البريد الإلكتروني' },
+});
+
 export function ContactPage() {
   const content = useContactContent();
   const common = useCommonMessages();
+  const copyT = useLocalized(COPY_MESSAGES);
+  const [copied, setCopied] = useState(false);
   useSeo(content.documentTitle);
+
+  useEffect(() => {
+    if (!copied) return;
+    const timer = window.setTimeout(() => setCopied(false), 2500);
+    return () => window.clearTimeout(timer);
+  }, [copied]);
+
+  const handleCopyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(CONTACT_EMAIL);
+      setCopied(true);
+    } catch {
+      // Clipboard API unavailable in restricted context.
+    }
+  };
 
   return (
     <PageLayout
@@ -76,15 +103,35 @@ export function ContactPage() {
                     {CONTACT_EMAIL}
                   </a>
                   <p className="text-base text-viratec-muted">{content.replyTime}</p>
-                  <a
-                    href={`mailto:${CONTACT_EMAIL}`}
-                    className={linkButtonClassName({
-                      className: 'mt-auto w-full lg:w-auto lg:self-start',
-                    })}
-                  >
-                    {content.writeToUs}
-                    <ButtonArrow />
-                  </a>
+                  <div className="mt-auto flex flex-wrap items-center gap-3">
+                    <a
+                      href={`mailto:${CONTACT_EMAIL}`}
+                      className={linkButtonClassName({
+                        className: 'w-full sm:w-auto',
+                      })}
+                    >
+                      {content.writeToUs}
+                      <ButtonArrow />
+                    </a>
+                    <button
+                      type="button"
+                      onClick={() => void handleCopyEmail()}
+                      className={linkButtonClassName({
+                        variant: 'secondary',
+                        className: 'w-full cursor-pointer sm:w-auto',
+                      })}
+                    >
+                      {copied ? (
+                        <Check aria-hidden="true" className="size-[18px] text-viratec-lime" />
+                      ) : (
+                        <Copy aria-hidden="true" className="size-[18px]" />
+                      )}
+                      {copied ? copyT.copied : copyT.copyEmail}
+                    </button>
+                    <span role="status" aria-live="polite" className="sr-only">
+                      {copied ? copyT.copied : ''}
+                    </span>
+                  </div>
                 </article>
 
                 <article className={CARD_CLASS}>

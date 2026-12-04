@@ -26,7 +26,7 @@ const MOBILE_MENU_MESSAGES = defineMessages({
 });
 
 const ROW_CLASS =
-  'flex w-full items-center justify-between border-b border-white/8 py-5 text-start font-display text-[26px] leading-8 font-medium tracking-[-0.02em] text-white';
+  'flex w-full items-center justify-between border-b border-white/8 py-5 text-start font-display text-[26px] leading-8 font-medium tracking-[-0.02em] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime';
 
 export function MobileMenu({ onClose }: MobileMenuProps) {
   const [openGroup, setOpenGroup] = useState<string | null>(null);
@@ -57,14 +57,19 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
       className="fixed inset-0 z-50 flex flex-col overflow-y-auto bg-viratec-bg font-viratec desktop-nav:hidden"
     >
       <div className="flex h-16 shrink-0 items-center justify-between px-5">
-        <Link to={ROUTES.HOME} onClick={onClose} aria-label={common.homeAriaLabel}>
+        <Link
+          to={ROUTES.HOME}
+          onClick={onClose}
+          aria-label={common.homeAriaLabel}
+          className="rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-viratec-lime"
+        >
           <Logo className="w-[132px]" />
         </Link>
         <button
           type="button"
           onClick={onClose}
           aria-label={t.closeMenu}
-          className="-me-2 flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/8"
+          className="-me-2 flex size-11 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/8 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
         >
           <img src={closeIcon} alt="" />
         </button>
@@ -116,7 +121,7 @@ export function MobileMenu({ onClose }: MobileMenuProps) {
                         <Link
                           to={item.to}
                           onClick={onClose}
-                          className="text-[17px] leading-6 text-viratec-muted transition-colors hover:text-white"
+                          className="rounded-md text-[17px] leading-6 text-viratec-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
                         >
                           {item.label}
                         </Link>
@@ -173,7 +178,7 @@ function MobileAccountPanel({ onClose }: MobileMenuProps) {
             <Link
               to={to}
               onClick={onClose}
-              className="flex items-center gap-2.5 rounded-[16px] px-3 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/7"
+              className="flex items-center gap-2.5 rounded-[16px] px-3 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
             >
               <Icon aria-hidden="true" className="size-[18px] shrink-0 text-viratec-muted" />
               <span className="truncate">{label}</span>
@@ -186,7 +191,7 @@ function MobileAccountPanel({ onClose }: MobileMenuProps) {
         aria-expanded={isSwitcherOpen}
         aria-controls={switcherId}
         onClick={() => setIsSwitcherOpen((value) => !value)}
-        className="flex cursor-pointer items-center gap-2.5 rounded-[16px] px-3 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/7"
+        className="flex cursor-pointer items-center gap-2.5 rounded-[16px] px-3 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
       >
         <ArrowLeftRight aria-hidden="true" className="size-[18px] shrink-0 text-viratec-muted" />
         <span className="flex-1 text-start">{t.switchAccount}</span>
@@ -206,7 +211,7 @@ function MobileAccountPanel({ onClose }: MobileMenuProps) {
           signOut();
         }}
         disabled={isSigningOut}
-        className="flex cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-white/14 px-3 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/7 disabled:opacity-50"
+        className="flex cursor-pointer items-center justify-center gap-2 rounded-[16px] border border-white/14 px-3 py-3 text-[15px] font-medium text-white transition-colors hover:bg-white/7 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime disabled:opacity-50"
       >
         <SignOutIcon aria-hidden="true" className="size-[18px]" />
         {t.signOut}

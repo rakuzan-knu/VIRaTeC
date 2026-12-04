@@ -214,9 +214,9 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
       <BrandLogo className="mx-auto h-[66px] w-[260px] lg:h-[clamp(30px,5svh,66px)] lg:w-[clamp(118px,19.7svh,260px)]" />
 
       <div className="space-y-2">
-        <h2 className="font-auth text-[34px] lg:text-[clamp(30px,4.8svh,44px)] font-medium leading-[1.05] tracking-[-0.045em] text-auth-heading">
+        <h1 className="font-auth text-[34px] lg:text-[clamp(30px,4.8svh,44px)] font-medium leading-[1.05] tracking-[-0.045em] text-auth-heading">
           {t.title}
-        </h2>
+        </h1>
         <p className="text-sm text-auth-muted">{t.subtitle}</p>
       </div>
 
@@ -311,7 +311,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
           <select
             id="register-role"
             {...registerField('role')}
-            className="h-[54px] w-full cursor-pointer rounded-lg border border-auth-border bg-white px-3.5 text-base text-auth-heading outline-hidden transition-[border-color,box-shadow] focus:border-auth-progress focus:ring-1 focus:ring-auth-progress lg:h-[clamp(40px,6svh,54px)]"
+            className="h-11 w-full cursor-pointer rounded-lg border border-auth-border bg-white px-3.5 py-2 text-base text-auth-heading transition-[border-color,box-shadow] focus:border-auth-progress focus:ring-1 focus:ring-auth-progress focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-auth-progress"
           >
             {SELF_ASSIGNABLE_ROLES.map((role) => (
               <option key={role} value={role}>

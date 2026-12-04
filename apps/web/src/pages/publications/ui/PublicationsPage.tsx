@@ -161,11 +161,13 @@ export function PublicationsPage() {
             onChange={(event) => listing.setSearch(event.target.value)}
           />
           <div className="flex items-center justify-between gap-3">
-            <p className="text-[15px] text-viratec-muted">{t.count(listing.totalCount)}</p>
+            <p className="text-[15px] text-viratec-muted">
+              {!listing.isLoading && !listing.isError ? t.count(listing.totalCount) : ''}
+            </p>
             <button
               type="button"
               onClick={() => setIsSheetOpen(true)}
-              className="cursor-pointer rounded-[14px] border border-white/14 bg-white/6 px-4 py-3 text-[15px] text-white"
+              className="cursor-pointer rounded-[14px] border border-white/14 bg-white/6 px-4 py-3 text-[15px] text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-cyan"
             >
               {common.filters}
               {listing.activeFilterCount > 0 && ` · ${listing.activeFilterCount}`}

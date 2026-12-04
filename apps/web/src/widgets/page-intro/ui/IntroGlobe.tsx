@@ -1,8 +1,8 @@
-import { lazy, Suspense, useId, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useId, useRef, useState } from 'react';
 import { toPartnerSlug } from '@/entities/partner';
 import { cn } from '@/shared/lib';
 import { ARC_TARGETS, LINKS, PARTNERS, findPartnerIndex, gatewayOf } from '../lib/partners';
-import { INITIAL_FRAME, RADIUS, fadeByDepth, toTranslate } from '../lib/projection';
+import { INITIAL_FRAME, RADIUS, toTranslate } from '../lib/projection';
 import { useGlobeMessages } from '../model/messages';
 import { useGlobeAnimation } from '../model/useGlobeAnimation';
 import { useGlobeTour } from '../model/useGlobeTour';
@@ -30,6 +30,14 @@ interface IntroGlobeProps {
   onShowDetails?: (slug: string) => void;
 }
 
+const ARC_STYLES = INITIAL_FRAME.arcs.map((_, index) => ({
+  animationDelay: `${700 + index * 140}ms`,
+}));
+
+const COMET_STYLES = INITIAL_FRAME.arcs.map((_, index) => ({
+  animationDelay: `${2200 + index * 700}ms`,
+}));
+
 export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: IntroGlobeProps) {
   const id = useId();
   const sphereId = `${id}-sphere`;
@@ -38,14 +46,17 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
   const clipId = `${id}-clip`;
   const isFeatured = mode === 'featured';
   const t = useGlobeMessages();
-  const surfaceRef = useRef<HTMLDivElement>(null);
   const [localPartner, setLocalPartner] = useState<string | null>(null);
   const [hoveredIndices, setHoveredIndices] = useState<number[] | null>(null);
+  const [hasOpenedPartner, setHasOpenedPartner] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
+  const cardRef = useRef<HTMLDivElement>(null);
+  const controlsRef = useRef<HTMLDivElement>(null);
   const selectedIndex = findPartnerIndex(onPartnerChange ? (partner ?? null) : localPartner);
 
   const select = (index: number | null) => {
+    if (index !== null) setHasOpenedPartner(true);
     const name = index === null ? undefined : PARTNERS[index]?.name;
     (onPartnerChange ?? setLocalPartner)(name === undefined ? null : toPartnerSlug(name));
     setIsSearching(false);
@@ -74,6 +85,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
   });
   const {
     rootRef,
+    surfaceRef,
     canvasRef,
     clipRef,
     gridRef,
@@ -88,6 +100,26 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
   const gateway = selected && gatewayOf(selected);
   const hoveredIndex = hoveredIndices?.[0] ?? null;
   const isLabelVisible = hoveredIndex !== null && hoveredIndex !== selectedIndex;
+  const isControlsVisible = hasOpenedPartner || selectedIndex !== null || isSearching || isTouring;
+
+  useEffect(() => {
+    if (selectedIndex === null || isSearching) return;
+    const handlePointerDown = (event: PointerEvent) => {
+      const target = event.target;
+      if (!(target instanceof Node)) return;
+      if (
+        cardRef.current?.contains(target) ||
+        controlsRef.current?.contains(target) ||
+        surfaceRef.current?.contains(target)
+      ) {
+        return;
+      }
+      setIsTouring(false);
+      (onPartnerChange ?? setLocalPartner)(null);
+    };
+    document.addEventListener('pointerdown', handlePointerDown);
+    return () => document.removeEventListener('pointerdown', handlePointerDown);
+  }, [selectedIndex, isSearching, onPartnerChange, setIsTouring, surfaceRef]);
 
   return (
     <div
@@ -122,7 +154,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
               <stop offset="100%" className="intro-globe-glow" stopOpacity="0" />
             </linearGradient>
             <clipPath id={clipId}>
-              <circle ref={clipRef} r="135" />
+              <circle ref={clipRef} r={RADIUS} />
             </clipPath>
           </defs>
           <circle r={RADIUS} fill="none" stroke={`url(#${rimId})`} strokeWidth="0.7" />
@@ -148,10 +180,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
                   pathLength={1}
                   data-active={ARC_TARGETS[index] === gateway}
                   className="intro-globe-arc"
-                  style={{
-                    animationDelay: `${700 + index * 140}ms`,
-                    opacity: INITIAL_FRAME.arcOpacity[index],
-                  }}
+                  style={ARC_STYLES[index]}
                 />
               ))}
             </g>
@@ -170,10 +199,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
                   d={path}
                   pathLength={1}
                   className="intro-globe-comet"
-                  style={{
-                    animationDelay: `${2200 + index * 700}ms`,
-                    opacity: INITIAL_FRAME.arcOpacity[index],
-                  }}
+                  style={COMET_STYLES[index]}
                 />
               ))}
             </g>
@@ -192,7 +218,6 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
                   d={path}
                   data-active={LINKS[index]?.to === selected}
                   className="intro-globe-link"
-                  style={{ opacity: INITIAL_FRAME.linkOpacity[index] }}
                 />
               ))}
             </g>
@@ -204,7 +229,6 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
                   transform={toTranslate(point)}
                   data-active={index === selectedIndex || index === hoveredIndex}
                   className="intro-globe-point"
-                  style={{ opacity: fadeByDepth(point.depth) }}
                 >
                   <circle r="3.4" className="intro-globe-ring" />
                   <circle r="1.25" className="intro-globe-dot" />
@@ -270,34 +294,40 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
               </Suspense>
             )}
             {!isSearching && selected && selectedIndex !== null && (
-              <Suspense fallback={null}>
-                <GlobePartnerCard
-                  partner={selected}
-                  position={selectedIndex + 1}
-                  total={PARTNERS.length}
-                  onStep={(offset) => interact(() => step(offset))()}
-                  onShowDetails={
-                    onShowDetails && interact(() => onShowDetails(toPartnerSlug(selected.name)))
-                  }
-                  onClose={close}
-                />
-              </Suspense>
+              <div ref={cardRef} className="contents">
+                <Suspense fallback={null}>
+                  <GlobePartnerCard
+                    partner={selected}
+                    position={selectedIndex + 1}
+                    total={PARTNERS.length}
+                    onStep={(offset) => interact(() => step(offset))()}
+                    onShowDetails={
+                      onShowDetails && interact(() => onShowDetails(toPartnerSlug(selected.name)))
+                    }
+                    onClose={close}
+                  />
+                </Suspense>
+              </div>
             )}
           </div>
 
-          <GlobeControls
-            isFeatured={isFeatured}
-            isPlaying={isPlaying}
-            isTouring={isTouring}
-            onExplore={interact(() => select(selectedIndex ?? 0))}
-            onSearch={interact(() => setIsSearching(true))}
-            onToggleTour={() => {
-              if (!isTouring) step(1);
-              setIsTouring(!isTouring);
-            }}
-            onTogglePlay={() => setIsPlaying(!isPlaying)}
-            onZoom={(direction) => interact(() => zoomBy(direction))()}
-          />
+          {isControlsVisible && (
+            <div ref={controlsRef} className="contents">
+              <GlobeControls
+                isFeatured={isFeatured}
+                isPlaying={isPlaying}
+                isTouring={isTouring}
+                onExplore={interact(() => select(selectedIndex ?? 0))}
+                onSearch={interact(() => setIsSearching(true))}
+                onToggleTour={() => {
+                  if (!isTouring) step(1);
+                  setIsTouring(!isTouring);
+                }}
+                onTogglePlay={() => setIsPlaying(!isPlaying)}
+                onZoom={(direction) => interact(() => zoomBy(direction))()}
+              />
+            </div>
+          )}
         </>
       )}
     </div>

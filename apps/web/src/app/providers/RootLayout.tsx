@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   Outlet,
   ScrollRestoration,
@@ -48,15 +48,39 @@ const getScrollKey = ({ key, pathname, search }: Location) =>
   key === 'default' ? `${pathname}${search}` : key;
 
 export function RootLayout() {
-  const { pathname } = useLocation();
+  const { pathname, hash } = useLocation();
   const acknowledgeSignOut = useSessionStore((state) => state.acknowledgeSignOut);
+  const isInitialRoute = useRef(true);
+  const [routeAnnouncement, setRouteAnnouncement] = useState('');
 
   useEffect(() => {
     acknowledgeSignOut();
   }, [pathname, acknowledgeSignOut]);
 
+  useEffect(() => {
+    if (isInitialRoute.current) {
+      isInitialRoute.current = false;
+      return;
+    }
+
+    const frame = window.requestAnimationFrame(() => {
+      if (document.title) setRouteAnnouncement(document.title);
+      if (hash) return;
+      const main = document.querySelector<HTMLElement>('main');
+      if (main) {
+        if (!main.hasAttribute('tabindex')) main.setAttribute('tabindex', '-1');
+        main.focus({ preventScroll: true });
+      }
+    });
+
+    return () => window.cancelAnimationFrame(frame);
+  }, [pathname, hash]);
+
   return (
     <>
+      <div role="status" aria-live="polite" aria-atomic="true" className="sr-only">
+        {routeAnnouncement}
+      </div>
       <Outlet />
       <ScrollRestoration getKey={getScrollKey} />
       <KeyboardShortcuts />

@@ -43,7 +43,7 @@ export function ButtonArrow({ size = 'lg', className }: ArrowProps) {
       aria-hidden="true"
       strokeWidth={2}
       className={cn(
-        'shrink-0 transition-transform duration-200 ease-apple group-hover/button:translate-x-0.5 motion-reduce:transition-none',
+        'shrink-0 transition-transform duration-200 ease-apple group-hover/button:translate-x-0.5 rtl:rotate-180 rtl:group-hover/button:-translate-x-0.5 motion-reduce:transition-none',
         size === 'lg' ? 'size-[18px] lg:size-5' : 'size-[18px]',
         className,
       )}

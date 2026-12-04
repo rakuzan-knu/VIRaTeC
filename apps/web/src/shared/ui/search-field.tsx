@@ -32,7 +32,7 @@ export function SearchField({
   return (
     <label
       className={cn(
-        'group flex items-center gap-2.5 rounded-[14px] border border-white/14 bg-white/6 px-4 py-3 focus-within:border-viratec-lime',
+        'group flex items-center gap-2.5 rounded-[14px] border border-white/14 bg-white/6 px-4 py-3 focus-within:border-viratec-lime focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-viratec-lime',
         containerClassName,
       )}
     >
@@ -50,7 +50,7 @@ export function SearchField({
       />
       <kbd
         aria-hidden="true"
-        className="hidden shrink-0 rounded-md border border-white/14 px-1.5 font-sans text-xs leading-5 text-viratec-subtle pointer-fine:inline-block pointer-fine:group-focus-within:hidden"
+        className="hidden shrink-0 rounded-md border border-white/14 px-1.5 font-sans text-xs leading-5 text-viratec-subtle sm:pointer-fine:inline-block sm:pointer-fine:group-focus-within:hidden"
       >
         {HOTKEYS.searchMod.label}
       </kbd>
