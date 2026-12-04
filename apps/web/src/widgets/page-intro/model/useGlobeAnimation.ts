@@ -23,6 +23,7 @@ interface GlobeAnimationOptions {
   onSelect: (index: number) => void;
   onHover: (indices: number[] | null) => void;
   onInteract: () => void;
+  onZoomChange?: (isZoomed: boolean) => void;
 }
 
 interface GlobeDrag {
@@ -96,7 +97,10 @@ export function useGlobeAnimation({
   onSelect,
   onHover,
   onInteract,
+  onZoomChange,
 }: GlobeAnimationOptions) {
+  const onZoomChangeRef = useRef(onZoomChange);
+  onZoomChangeRef.current = onZoomChange;
   const rootRef = useRef<HTMLDivElement>(null);
   const surfaceRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -170,6 +174,7 @@ export function useGlobeAnimation({
     let needsRender = true;
     let lastFrame = performance.now();
     let lastRender = -Infinity;
+    let wasZoomed = false;
 
     const applyFrame = (frame: GlobeFrame) => {
       const setPaths = (group: SVGGElement | null, paths: string[]) => {
@@ -300,6 +305,12 @@ export function useGlobeAnimation({
       }
       if (!advance(now, delta) && !needsRender) return;
       needsRender = false;
+      const isZoomedNow =
+        motion.view.zoom > 1.02 || (motion.target !== null && motion.target.zoom > 1.02);
+      if (isZoomedNow !== wasZoomed) {
+        wasZoomed = isZoomedNow;
+        onZoomChangeRef.current?.(isZoomedNow);
+      }
       if (motion.view.zoom > BORDERS_ZOOM && !areBordersRequested) {
         areBordersRequested = true;
         loadBorders();

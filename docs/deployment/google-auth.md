@@ -5,7 +5,7 @@ Create an OAuth Client ID with application type **Web application**. Add these
 **Authorized JavaScript origins** (origins only, without paths):
 
 - `http://localhost:5173`
-- `https://viratec.vercel.app` (also add any custom production origin)
+- `https://viratec.knu.ua` (also add any custom production origin)
 
 The app uses the Google Identity Services popup callback and sends the ID token to
 `POST /api/v1/auth/google`; it does not need an authorized redirect URI or a client secret.

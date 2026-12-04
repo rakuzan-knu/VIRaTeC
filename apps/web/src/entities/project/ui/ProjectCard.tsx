@@ -57,7 +57,7 @@ export function ProjectCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-[440px] animate-pulse flex-col gap-4 rounded-[28px] border border-white/8 bg-white/4 px-5 pt-5 pb-7"
+      className="skeleton-shimmer flex h-[440px] flex-col gap-4 rounded-[28px] border border-white/8 bg-white/4 px-5 pt-5 pb-7"
     >
       <span className="h-[160px] rounded-2xl bg-white/8 lg:h-[190px]" />
       <span className="mx-2 h-6 w-3/4 rounded bg-white/8" />

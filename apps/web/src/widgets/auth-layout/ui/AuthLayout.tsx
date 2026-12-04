@@ -1,6 +1,7 @@
 import { Fragment, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useLocation } from 'react-router-dom';
 import { ArrowLeft } from 'lucide-react';
+import { getAuthReturnPath } from '@/entities/session';
 import { ROUTES } from '@/shared/config/routes';
 import { defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';
 import { LogoMark } from '@/shared/ui/logo';
@@ -27,6 +28,7 @@ const AUTH_LAYOUT_MESSAGES = defineMessages({
     badgeSubtitle: 'KNU · KYIV, UKRAINE',
     copyright: '© 2026 VIRaTeC KNU',
     backToHome: 'Back to home',
+    back: 'Back',
   },
   uk: {
     eyebrow: 'Глобальна мережа VIRaTeC',
@@ -38,6 +40,7 @@ const AUTH_LAYOUT_MESSAGES = defineMessages({
     badgeSubtitle: 'КНУ · КИЇВ, УКРАЇНА',
     copyright: '© 2026 VIRaTeC КНУ',
     backToHome: 'На головну',
+    back: 'Назад',
   },
   de: {
     eyebrow: 'VIRaTeC Global Network',
@@ -49,6 +52,7 @@ const AUTH_LAYOUT_MESSAGES = defineMessages({
     badgeSubtitle: 'KNU · KYJIW, UKRAINE',
     copyright: '© 2026 VIRaTeC KNU',
     backToHome: 'Zur Startseite',
+    back: 'Zurück',
   },
   fr: {
     eyebrow: 'Réseau mondial VIRaTeC',
@@ -60,6 +64,7 @@ const AUTH_LAYOUT_MESSAGES = defineMessages({
     badgeSubtitle: 'KNU · KYIV, UKRAINE',
     copyright: '© 2026 VIRaTeC KNU',
     backToHome: 'Retour à l’accueil',
+    back: 'Retour',
   },
   ar: {
     eyebrow: 'شبكة VIRaTeC العالمية',
@@ -70,6 +75,7 @@ const AUTH_LAYOUT_MESSAGES = defineMessages({
     badgeSubtitle: 'KNU · كييف، أوكرانيا',
     copyright: '© 2026 VIRaTeC KNU',
     backToHome: 'العودة إلى الرئيسية',
+    back: 'رجوع',
   },
 });
 
@@ -93,6 +99,9 @@ export function AuthLayout({
 }: AuthLayoutProps) {
   const t = useLocalized(AUTH_LAYOUT_MESSAGES);
   const common = useCommonMessages();
+  const location = useLocation();
+  const returnTo = getAuthReturnPath(location.state);
+  const backLabel = returnTo === ROUTES.HOME ? t.backToHome : t.back;
   const resolvedTitle = title ?? <TwoLines lines={t.title} />;
   const resolvedAccent = accent ?? <TwoLines lines={t.accent} />;
 
@@ -105,20 +114,20 @@ export function AuthLayout({
 
           <div className="relative z-10">
             <Link
-              to={ROUTES.HOME}
-              className="mb-[clamp(12px,3svh,40px)] flex min-h-6 w-fit items-center gap-1.5 rounded-md text-sm font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+              to={returnTo}
+              className="mb-[clamp(8px,2svh,24px)] flex min-h-6 w-fit items-center gap-1.5 rounded-md text-sm font-medium text-white/70 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
             >
               <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
-              {t.backToHome}
+              {backLabel}
             </Link>
             <span className="font-auth text-[11px] font-medium leading-[16.5px] tracking-[1.76px] text-auth-accent uppercase">
               {eyebrow ?? t.eyebrow}
             </span>
-            <p className="font-auth mt-6 lg:mt-[clamp(12px,2.5svh,24px)] text-[52px] lg:text-[clamp(40px,7svh,62px)] font-medium text-white leading-[65px] lg:leading-[1.05] tracking-[-0.05em]">
+            <p className="font-auth mt-4 lg:mt-[clamp(10px,1.8svh,18px)] text-[48px] lg:text-[clamp(36px,6.2svh,56px)] font-medium text-white leading-[1.05] tracking-[-0.05em]">
               {resolvedTitle} <br />
               <span className="text-auth-accent">{resolvedAccent}</span>
             </p>
-            <p className="mt-6 lg:mt-[clamp(12px,2.5svh,24px)] text-[17px] text-slate-300 leading-relaxed max-w-md">
+            <p className="mt-3 lg:mt-[clamp(10px,1.6svh,16px)] text-[15px] text-slate-300/90 leading-[1.55] max-w-[400px] [text-wrap:pretty]">
               {description ?? t.description}
             </p>
           </div>
@@ -143,11 +152,11 @@ export function AuthLayout({
         {/* Right Form Container */}
         <div className="lg:col-span-6 p-6 sm:p-8 lg:px-10 lg:py-[clamp(4px,1.5svh,40px)] flex flex-col justify-between">
           <Link
-            to={ROUTES.HOME}
+            to={returnTo}
             className="inline-flex min-h-6 items-center gap-1.5 self-start text-xs font-medium text-auth-muted transition-colors hover:text-auth-navy lg:hidden"
           >
-            <ArrowLeft aria-hidden="true" className="size-4" />
-            {t.backToHome}
+            <ArrowLeft aria-hidden="true" className="size-4 rtl:rotate-180" />
+            {backLabel}
           </Link>
           <div className="w-full max-w-[400px] mx-auto flex-1 flex flex-col justify-center py-4 lg:py-0">
             <h1 className="sr-only lg:hidden">
@@ -157,7 +166,7 @@ export function AuthLayout({
           </div>
 
           {/* Footer Links (опущені вниз завдяки mt-auto / mt-12) */}
-          <footer className="mt-16 pt-8 lg:mt-[clamp(8px,2svh,64px)] lg:pt-[clamp(8px,1.8svh,32px)] border-t border-auth-border flex flex-col sm:flex-row justify-between items-center text-xs text-auth-muted gap-2">
+          <footer className="mt-16 pt-8 lg:mt-[clamp(6px,1.2svh,24px)] lg:pt-[clamp(6px,1.2svh,16px)] border-t border-auth-border flex flex-col sm:flex-row justify-between items-center text-xs text-auth-muted gap-2">
             <p>{t.copyright}</p>
             <div className="flex items-center gap-4">
               <Link to={ROUTES.TERMS} className="hover:text-auth-navy transition-colors">

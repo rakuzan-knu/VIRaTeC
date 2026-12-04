@@ -210,11 +210,11 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
   }
 
   return (
-    <div className="w-full space-y-5 lg:space-y-[clamp(8px,1.4svh,20px)]">
-      <BrandLogo className="mx-auto h-[66px] w-[260px] lg:h-[clamp(30px,5svh,66px)] lg:w-[clamp(118px,19.7svh,260px)]" />
+    <div className="w-full space-y-5 lg:space-y-[clamp(6px,1.1svh,14px)]">
+      <BrandLogo className="mx-auto h-[66px] w-[260px] lg:h-[clamp(26px,4.2svh,52px)] lg:w-[clamp(102px,16.5svh,204px)]" />
 
-      <div className="space-y-2">
-        <h1 className="font-auth text-[34px] lg:text-[clamp(30px,4.8svh,44px)] font-medium leading-[1.05] tracking-[-0.045em] text-auth-heading">
+      <div className="space-y-1">
+        <h1 className="font-auth text-[34px] lg:text-[clamp(26px,4svh,38px)] font-medium leading-[1.05] tracking-[-0.045em] text-auth-heading">
           {t.title}
         </h1>
         <p className="text-sm text-auth-muted">{t.subtitle}</p>
@@ -260,10 +260,10 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
         onSubmit={handleSubmit((values) => {
           if (!isPending) register(values);
         })}
-        className="space-y-3.5 lg:space-y-[clamp(8px,1.4svh,14px)]"
+        className="space-y-3.5 lg:space-y-[clamp(6px,1.05svh,11px)]"
         noValidate
       >
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label htmlFor="register-name" className={LABEL_CLASS}>
             {t.fullName}
           </label>
@@ -274,7 +274,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
             placeholder={t.fullNamePlaceholder}
             error={!!errors.name}
             aria-describedby={errors.name ? 'register-name-error' : undefined}
-            className="h-[54px] lg:h-[clamp(40px,6svh,54px)] text-base"
+            className="h-[54px] lg:h-[clamp(36px,4.8svh,46px)] text-base"
           />
           {errors.name && (
             <p id="register-name-error" className={FIELD_ERROR_CLASS}>
@@ -283,7 +283,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label htmlFor="register-email" className={LABEL_CLASS}>
             {common.emailAddress}
           </label>
@@ -295,7 +295,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
             placeholder="name@knu.ua"
             error={!!errors.email}
             aria-describedby={errors.email ? 'register-email-error' : undefined}
-            className="h-[54px] lg:h-[clamp(40px,6svh,54px)] text-base"
+            className="h-[54px] lg:h-[clamp(36px,4.8svh,46px)] text-base"
           />
           {errors.email && (
             <p id="register-email-error" className={FIELD_ERROR_CLASS}>
@@ -304,14 +304,14 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
           )}
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label htmlFor="register-role" className={LABEL_CLASS}>
             {t.role}
           </label>
           <select
             id="register-role"
             {...registerField('role')}
-            className="h-11 w-full cursor-pointer rounded-lg border border-auth-border bg-white px-3.5 py-2 text-base text-auth-heading transition-[border-color,box-shadow] focus:border-auth-progress focus:ring-1 focus:ring-auth-progress focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-auth-progress"
+            className="h-11 lg:h-[clamp(36px,4.8svh,46px)] w-full cursor-pointer rounded-lg border border-auth-border bg-white px-3.5 py-1.5 text-base text-auth-heading transition-[border-color,box-shadow] focus:border-auth-progress focus:ring-1 focus:ring-auth-progress focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-auth-progress"
           >
             {SELF_ASSIGNABLE_ROLES.map((role) => (
               <option key={role} value={role}>
@@ -321,7 +321,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
           </select>
         </div>
 
-        <div className="space-y-1.5">
+        <div className="space-y-1">
           <label htmlFor="register-password" className={LABEL_CLASS}>
             {common.password}
           </label>
@@ -334,7 +334,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
               placeholder={t.passwordPlaceholder}
               error={!!errors.password}
               aria-describedby={errors.password ? 'register-password-error' : undefined}
-              className="h-[54px] lg:h-[clamp(40px,6svh,54px)] pe-14 text-base"
+              className="h-[54px] lg:h-[clamp(36px,4.8svh,46px)] pe-14 text-base"
             />
             <Tooltip
               text={showPassword ? common.hidePassword : common.showPassword}
@@ -388,7 +388,7 @@ export function RegisterForm({ socialAuth, renderVerification }: RegisterFormPro
           type="submit"
           isLoading={isPending}
           disabled={isPending}
-          className="h-[58px] lg:h-[clamp(40px,6svh,58px)] justify-between rounded-[9px] bg-auth-navy px-5 hover:bg-auth-navy-hover"
+          className="h-[58px] lg:h-[clamp(38px,5svh,48px)] justify-between rounded-[9px] bg-auth-navy px-5 hover:bg-auth-navy-hover"
         >
           {t.submit}
           <ArrowRight className="w-4 h-4" />

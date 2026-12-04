@@ -85,7 +85,7 @@ export function PersonCardSkeleton() {
   return (
     <div
       aria-hidden="true"
-      className="flex h-full min-h-[220px] animate-pulse flex-col gap-5 rounded-[28px] border border-white/10 bg-white/[0.035] p-6 motion-reduce:animate-none"
+      className="skeleton-shimmer flex h-full min-h-[220px] flex-col gap-5 rounded-[28px] border border-white/10 bg-white/[0.035] p-6"
     >
       <div className="flex items-center gap-4">
         <span className="size-14 rounded-full bg-white/10" />

@@ -101,8 +101,13 @@ export function EventsPage() {
             {SKELETON_KEYS.map((key) => (
               <li
                 key={key}
-                className="h-[300px] animate-pulse rounded-[28px] bg-white/5 motion-reduce:animate-none"
-              />
+                className="skeleton-shimmer flex h-[300px] flex-col gap-4 rounded-[28px] border border-white/8 bg-white/4 p-6"
+              >
+                <span className="h-4 w-24 rounded-full bg-white/8" />
+                <span className="h-6 w-4/5 rounded bg-white/8" />
+                <span className="h-4 w-full rounded bg-white/6" />
+                <span className="mt-auto h-9 w-32 rounded-full bg-white/8" />
+              </li>
             ))}
           </ul>
         )}

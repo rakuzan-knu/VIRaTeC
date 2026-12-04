@@ -4,7 +4,7 @@
 
 A bilingual research-community platform for Taras Shevchenko National University of Kyiv, with project and publication directories, member profiles and account interfaces.
 
-[Website](https://viratec.vercel.app) · [Frontend](apps/web/src/) · [Backend](apps/backend/src/) · [Documentation](docs/)
+[Website](https://viratec.knu.ua) · [Frontend](apps/web/src/) · [Backend](apps/backend/src/) · [Documentation](docs/)
 
 ## Frontend overview
 

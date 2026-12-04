@@ -81,7 +81,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
         <div
           aria-hidden="true"
           className={cn(
-            'absolute inset-0 border-b transition-[background-color,border-color,backdrop-filter] duration-300 ease-apple after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-white/20 after:to-transparent after:transition-opacity after:duration-300',
+            'absolute inset-0 border-b bg-no-repeat transition-[background-color,border-color,backdrop-filter] duration-300 ease-apple after:pointer-events-none after:absolute after:inset-x-0 after:bottom-0 after:h-px after:bg-gradient-to-r after:from-transparent after:via-white/20 after:to-transparent after:transition-opacity after:duration-300',
             isScrolled
               ? 'border-white/10 bg-viratec-bg/84 backdrop-blur-xl backdrop-saturate-180 after:opacity-100'
               : 'border-transparent bg-gradient-to-b from-viratec-bg/75 to-transparent after:opacity-0 group-focus-within:border-white/10 group-focus-within:bg-viratec-bg/88 group-focus-within:backdrop-blur-xl group-focus-within:after:opacity-100',

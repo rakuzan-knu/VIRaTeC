@@ -6,10 +6,11 @@ import {
   useRouteError,
   type Location,
 } from 'react-router-dom';
-import { useSessionStore } from '@/entities/session';
+import { rememberAuthReturnPath, useSessionStore } from '@/entities/session';
 import { defineMessages, useLocalized } from '@/shared/i18n';
 import { isStaleChunkError, reloadForStaleChunk } from '@/shared/lib';
 import { linkButtonClassName } from '@/shared/ui/link-button';
+import { ScrollToTopButton } from '@/shared/ui/scroll-to-top';
 import { KeyboardShortcuts } from '@/widgets/keyboard-shortcuts';
 import { SiteEditorMount } from '@/widgets/site-editor';
 import { TermsGate } from './TermsGate';
@@ -48,7 +49,7 @@ const getScrollKey = ({ key, pathname, search }: Location) =>
   key === 'default' ? `${pathname}${search}` : key;
 
 export function RootLayout() {
-  const { pathname, hash } = useLocation();
+  const { pathname, search, hash } = useLocation();
   const acknowledgeSignOut = useSessionStore((state) => state.acknowledgeSignOut);
   const isInitialRoute = useRef(true);
   const [routeAnnouncement, setRouteAnnouncement] = useState('');
@@ -56,6 +57,10 @@ export function RootLayout() {
   useEffect(() => {
     acknowledgeSignOut();
   }, [pathname, acknowledgeSignOut]);
+
+  useEffect(() => {
+    rememberAuthReturnPath(pathname, search, hash);
+  }, [pathname, search, hash]);
 
   useEffect(() => {
     if (isInitialRoute.current) {
@@ -82,6 +87,7 @@ export function RootLayout() {
         {routeAnnouncement}
       </div>
       <Outlet />
+      <ScrollToTopButton />
       <ScrollRestoration getKey={getScrollKey} />
       <KeyboardShortcuts />
       <SiteEditorMount />

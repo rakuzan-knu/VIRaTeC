@@ -11,6 +11,11 @@ export {
   type KnownAccount,
 } from './model/knownAccounts';
 export { fetchCurrentAccount, logoutRequest, verifySecondFactorRequest } from './api/sessionApi';
-export { readAuthNavigationState, type AuthNavigationState } from './lib/authNavigation';
+export {
+  readAuthNavigationState,
+  rememberAuthReturnPath,
+  getAuthReturnPath,
+  type AuthNavigationState,
+} from './lib/authNavigation';
 export { useAccountLabels } from './model/labels';
 export { UserAvatar } from './ui/UserAvatar';

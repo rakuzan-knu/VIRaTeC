@@ -48,7 +48,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
   const t = useGlobeMessages();
   const [localPartner, setLocalPartner] = useState<string | null>(null);
   const [hoveredIndices, setHoveredIndices] = useState<number[] | null>(null);
-  const [hasOpenedPartner, setHasOpenedPartner] = useState(false);
+  const [isZoomed, setIsZoomed] = useState(false);
   const [isPlaying, setIsPlaying] = useState(true);
   const [isSearching, setIsSearching] = useState(false);
   const cardRef = useRef<HTMLDivElement>(null);
@@ -56,7 +56,6 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
   const selectedIndex = findPartnerIndex(onPartnerChange ? (partner ?? null) : localPartner);
 
   const select = (index: number | null) => {
-    if (index !== null) setHasOpenedPartner(true);
     const name = index === null ? undefined : PARTNERS[index]?.name;
     (onPartnerChange ?? setLocalPartner)(name === undefined ? null : toPartnerSlug(name));
     setIsSearching(false);
@@ -82,6 +81,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
     onSelect: select,
     onHover: setHoveredIndices,
     onInteract: () => setIsTouring(false),
+    onZoomChange: setIsZoomed,
   });
   const {
     rootRef,
@@ -100,7 +100,7 @@ export function IntroGlobe({ mode, partner, onPartnerChange, onShowDetails }: In
   const gateway = selected && gatewayOf(selected);
   const hoveredIndex = hoveredIndices?.[0] ?? null;
   const isLabelVisible = hoveredIndex !== null && hoveredIndex !== selectedIndex;
-  const isControlsVisible = hasOpenedPartner || selectedIndex !== null || isSearching || isTouring;
+  const isControlsVisible = isZoomed || selectedIndex !== null || isSearching || isTouring;
 
   useEffect(() => {
     if (selectedIndex === null || isSearching) return;
