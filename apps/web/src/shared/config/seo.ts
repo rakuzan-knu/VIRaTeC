@@ -31,9 +31,25 @@ export interface PageSeoEntry {
 
 export { DEFAULT_SEO };
 
-export const PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = Object.fromEntries(
-  PAGE_SEO_ENTRIES.map(({ route, seo }) => [route, seo]),
-);
+const FALLBACK_PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = {
+  [ROUTES.EVENTS]: {
+    en: {
+      title: 'Events',
+      description:
+        'Upcoming and past VIRaTeC workshops, seminars, guest lectures and international COIL sessions at Taras Shevchenko National University of Kyiv.',
+    },
+    uk: {
+      title: 'Події',
+      description:
+        'Найближчі та минулі воркшопи, семінари, гостьові лекції та міжнародні COIL-сесії VIRaTeC у Київському національному університеті імені Тараса Шевченка.',
+    },
+  },
+};
+
+export const PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = {
+  ...FALLBACK_PAGE_SEO,
+  ...Object.fromEntries(PAGE_SEO_ENTRIES.map(({ route, seo }) => [route, seo])),
+};
 
 export const NOINDEX_PATHS: readonly string[] = [
   ROUTES.LOGIN,
