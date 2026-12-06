@@ -43,7 +43,7 @@ export function SearchField({
         aria-keyshortcuts={`${HOTKEYS.search.aria} ${HOTKEYS.searchMod.aria}`}
         onKeyDown={handleKeyDown}
         className={cn(
-          'w-full min-w-0 bg-transparent text-[15px] leading-normal text-white outline-hidden placeholder:text-viratec-subtle',
+          'min-h-6 w-full min-w-0 bg-transparent text-[15px] leading-normal text-white outline-hidden placeholder:text-viratec-subtle',
           className,
         )}
         {...props}

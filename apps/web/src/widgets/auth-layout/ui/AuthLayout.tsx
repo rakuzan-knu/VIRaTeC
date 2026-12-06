@@ -169,13 +169,19 @@ export function AuthLayout({
           <footer className="mt-16 pt-8 lg:mt-[clamp(6px,1.2svh,24px)] lg:pt-[clamp(6px,1.2svh,16px)] border-t border-auth-border flex flex-col sm:flex-row justify-between items-center text-xs text-auth-muted gap-2">
             <p>{t.copyright}</p>
             <div className="flex items-center gap-4">
-              <Link to={ROUTES.TERMS} className="hover:text-auth-navy transition-colors">
+              <Link
+                to={ROUTES.TERMS}
+                className="inline-flex min-h-6 items-center py-1 transition-colors hover:text-auth-navy"
+              >
                 {common.termsOfService}
               </Link>
               <span aria-hidden="true" className="text-auth-border">
                 |
               </span>
-              <Link to={ROUTES.PRIVACY} className="hover:text-auth-navy transition-colors">
+              <Link
+                to={ROUTES.PRIVACY}
+                className="inline-flex min-h-6 items-center py-1 transition-colors hover:text-auth-navy"
+              >
                 {common.privacyPolicy}
               </Link>
             </div>

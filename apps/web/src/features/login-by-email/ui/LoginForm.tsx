@@ -234,7 +234,7 @@ export function LoginForm({ socialAuth }: LoginFormProps) {
           <Link
             to={ROUTES.FORGOT_PASSWORD}
             state={{ ...readAuthNavigationState(location.state), email: typedEmail }}
-            className="font-medium text-auth-navy hover:underline"
+            className="inline-flex min-h-6 items-center py-1 font-medium text-auth-navy hover:underline"
           >
             {t.resetIt}
           </Link>
@@ -256,7 +256,7 @@ export function LoginForm({ socialAuth }: LoginFormProps) {
         <Link
           to={ROUTES.REGISTER}
           state={readAuthNavigationState(location.state)}
-          className="font-medium text-auth-navy hover:underline"
+          className="inline-flex min-h-6 items-center py-1 font-medium text-auth-navy hover:underline"
         >
           {t.createAccount}
         </Link>

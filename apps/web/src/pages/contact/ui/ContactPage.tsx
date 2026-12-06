@@ -209,13 +209,13 @@ export function ContactPage() {
                     <div className="mt-auto flex flex-col gap-2 pt-4 sm:flex-row sm:items-center sm:justify-between">
                       <a
                         href={mailtoWithSubject(way.subject)}
-                        className="text-sm text-viratec-subtle transition-colors hover:text-white"
+                        className="inline-flex min-h-6 items-center py-0.5 text-sm text-viratec-subtle transition-colors hover:text-white"
                       >
                         {content.subjectPrefix}: {way.subject}
                       </a>
                       <Link
                         to={way.to}
-                        className="group/card rounded text-[15px] font-medium text-viratec-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+                        className="group/card inline-flex min-h-6 items-center rounded py-0.5 text-[15px] font-medium text-viratec-cyan focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
                       >
                         <CardLinkLabel label={way.linkLabel} />
                       </Link>

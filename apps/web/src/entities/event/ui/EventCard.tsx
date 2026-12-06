@@ -27,7 +27,7 @@ export function EventCard({ event }: { event: LocalizedEvent }) {
       <h3 className="font-display text-xl leading-[26px] font-medium tracking-[-0.02em] text-white lg:text-2xl lg:leading-[30px]">
         {event.title}
       </h3>
-      <p className="text-[15px] leading-[22px] text-viratec-soft">
+      <p suppressHydrationWarning className="text-[15px] leading-[22px] text-viratec-soft">
         {formatEventDateTime(event, locale)}
       </p>
       <p className="line-clamp-3 text-[15px] leading-[22px] text-viratec-muted lg:text-base lg:leading-6">

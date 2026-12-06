@@ -91,7 +91,7 @@ export function PageIntro({
                   ) : (
                     <Link
                       to={item.to}
-                      className="rounded underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+                      className="inline-flex min-h-6 items-center rounded py-0.5 underline-offset-4 transition-colors hover:text-white hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
                     >
                       {item.label}
                     </Link>
