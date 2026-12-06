@@ -49,8 +49,10 @@ export const cleanPastedHtml = (html: string) => {
     strong.append(...element.childNodes);
     element.replaceWith(strong);
   });
-  doc.querySelectorAll('[style], [class], [id], [lang], [dir]').forEach((element) => {
-    for (const name of ['style', 'class', 'id', 'lang', 'dir']) element.removeAttribute(name);
+  doc.querySelectorAll('[style], [class], [id], [lang], [dir], [srcset]').forEach((element) => {
+    for (const name of ['style', 'class', 'id', 'lang', 'dir', 'srcset']) {
+      element.removeAttribute(name);
+    }
   });
   doc.body.querySelectorAll('*').forEach((element) => {
     for (const attr of Array.from(element.attributes)) {

@@ -14,7 +14,13 @@ import './app/styles/index.css';
 const container = document.getElementById('root')!;
 const documentElement = document.documentElement;
 const queryState = document.getElementById(QUERY_STATE_ELEMENT_ID)?.textContent;
-if (queryState) hydrate(queryClient, JSON.parse(queryState) as DehydratedState);
+if (queryState) {
+  try {
+    hydrate(queryClient, JSON.parse(queryState) as DehydratedState);
+  } catch {
+    // Ignore malformed dehydrated state and let queries fetch on the client.
+  }
+}
 const canHydrate =
   container.getAttribute(PRERENDERED_PATH_ATTRIBUTE) === window.location.pathname &&
   !documentElement.hasAttribute(CLIENT_RENDER_ATTRIBUTE);

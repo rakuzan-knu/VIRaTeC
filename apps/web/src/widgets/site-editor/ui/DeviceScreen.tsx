@@ -1,4 +1,4 @@
-import { useState, type PointerEvent as ReactPointerEvent } from 'react';
+import { useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
 import { LoaderCircle } from 'lucide-react';
 import { cn } from '@/shared/lib';
 import type { SiteEditorMessages } from '../model/messages';
@@ -37,7 +37,10 @@ export function DeviceScreen({
 }: DeviceScreenProps) {
   const [frame, setFrame] = useState<HTMLIFrameElement | null>(null);
   const [isLoaded, setLoaded] = useState(false);
+  const activeResizeCleanupRef = useRef<(() => void) | null>(null);
   useFrameHost(frame, config, onTarget);
+
+  useEffect(() => () => activeResizeCleanupRef.current?.(), []);
   const kind = screen.preset?.kind ?? (screen.width < 600 ? 'phone' : 'tablet');
   const bezel = hasBezel ? DEVICE_BEZEL : 0;
 
@@ -61,10 +64,17 @@ export function DeviceScreen({
       handle.removeEventListener('pointermove', move);
       handle.removeEventListener('pointerup', stop);
       handle.removeEventListener('pointercancel', stop);
+      handle.removeEventListener('lostpointercapture', stop);
+      if (activeResizeCleanupRef.current === stop) {
+        activeResizeCleanupRef.current = null;
+      }
     };
+    activeResizeCleanupRef.current?.();
+    activeResizeCleanupRef.current = stop;
     handle.addEventListener('pointermove', move);
     handle.addEventListener('pointerup', stop);
     handle.addEventListener('pointercancel', stop);
+    handle.addEventListener('lostpointercapture', stop);
   };
 
   return (

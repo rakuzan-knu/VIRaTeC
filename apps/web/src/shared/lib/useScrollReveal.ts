@@ -31,6 +31,9 @@ export function useScrollReveal(rootRef: RefObject<HTMLElement | null>) {
     const root = rootRef.current;
     if (!root || window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
 
+    let disposed = false;
+    const pendingFrames = new Set<number>();
+
     const settle = (element: HTMLElement) => {
       const running = element
         .getAnimations({ subtree: true })
@@ -38,7 +41,7 @@ export function useScrollReveal(rootRef: RefObject<HTMLElement | null>) {
         .map((animation) => animation.finished);
 
       void Promise.allSettled(running).then(() => {
-        if (element.dataset.reveal !== 'visible') return;
+        if (disposed || element.dataset.reveal !== 'visible') return;
         element.dataset.reveal = 'done';
         element.style.removeProperty('--reveal-delay');
       });
@@ -58,7 +61,11 @@ export function useScrollReveal(rootRef: RefObject<HTMLElement | null>) {
           element.style.setProperty('--reveal-delay', `${step * STAGGER_MS}ms`);
           element.dataset.reveal = 'visible';
           intersection.unobserve(element);
-          requestAnimationFrame(() => settle(element));
+          const frame = requestAnimationFrame(() => {
+            pendingFrames.delete(frame);
+            if (!disposed) settle(element);
+          });
+          pendingFrames.add(frame);
         });
       },
       { rootMargin: '0px 0px -8% 0px' },
@@ -82,6 +89,9 @@ export function useScrollReveal(rootRef: RefObject<HTMLElement | null>) {
     mutation.observe(root, { childList: true, subtree: true });
 
     return () => {
+      disposed = true;
+      pendingFrames.forEach((frame) => cancelAnimationFrame(frame));
+      pendingFrames.clear();
       mutation.disconnect();
       intersection.disconnect();
       root.querySelectorAll<HTMLElement>('[data-reveal="pending"]').forEach((element) => {

@@ -37,6 +37,7 @@ export class SessionsService {
         lastUsedAt: true,
       },
       orderBy: { lastUsedAt: 'desc' },
+      take: 200,
     });
 
     const sessions = new Map<string, (typeof tokens)[number]>();

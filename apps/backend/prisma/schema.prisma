@@ -165,6 +165,7 @@ model User {
   editorPresence     EditorPresence[]
 
   @@index([createdAt])
+  @@index([pendingEmail])
   @@index([visibility, isBlocked, emailVerifiedAt, createdAt])
   @@index([staffRole])
   @@index([name(ops: raw("gin_trgm_ops"))], map: "users_name_trgm_idx", type: Gin)

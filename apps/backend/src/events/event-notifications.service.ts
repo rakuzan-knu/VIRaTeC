@@ -63,10 +63,10 @@ export class EventNotificationsService {
         include: NOTIFICATION_INCLUDE,
       });
 
+      const staleIds: string[] = [];
       for (const notification of notifications) {
         if (this.isStale(notification, new Date())) {
-          await this.prisma.eventNotification.deleteMany({ where: { id: notification.id } });
-          dropped += 1;
+          staleIds.push(notification.id);
           continue;
         }
         try {
@@ -82,6 +82,11 @@ export class EventNotificationsService {
         });
         sent += 1;
         remaining -= 1;
+      }
+
+      if (staleIds.length > 0) {
+        await this.prisma.eventNotification.deleteMany({ where: { id: { in: staleIds } } });
+        dropped += staleIds.length;
       }
     }
 
@@ -139,39 +144,48 @@ export class EventNotificationsService {
       take: QUERY_LIMIT,
     });
 
-    let queued = 0;
-    for (const event of events) {
-      const opensAt = eventJoinOpensAt(event.startDate, event.joinOpensMinutesBefore);
-      if (opensAt > now) continue;
+    const openEvents = events
+      .map((event) => ({
+        ...event,
+        opensAt: eventJoinOpensAt(event.startDate, event.joinOpensMinutesBefore),
+      }))
+      .filter((event) => event.opensAt <= now);
 
-      const registrations = await this.prisma.eventRegistration.findMany({
-        where: {
+    if (openEvents.length === 0) return 0;
+
+    const scheduleVersionByEventId = new Map(
+      openEvents.map((event) => [event.id, event.scheduleVersion]),
+    );
+
+    const registrations = await this.prisma.eventRegistration.findMany({
+      where: {
+        user: { isBlocked: false },
+        OR: openEvents.map((event) => ({
           eventId: event.id,
-          createdAt: { lt: opensAt },
-          user: { isBlocked: false },
+          createdAt: { lt: event.opensAt },
           notifications: {
             none: {
               kind: EventNotificationKind.JOIN_OPEN,
               scheduleVersion: event.scheduleVersion,
             },
           },
-        },
-        select: { id: true },
-        take: QUERY_LIMIT,
-      });
-      if (registrations.length === 0) continue;
-
-      const { count } = await this.prisma.eventNotification.createMany({
-        data: registrations.map((registration) => ({
-          registrationId: registration.id,
-          kind: EventNotificationKind.JOIN_OPEN,
-          scheduleVersion: event.scheduleVersion,
         })),
-        skipDuplicates: true,
-      });
-      queued += count;
-    }
-    return queued;
+      },
+      select: { id: true, eventId: true },
+      take: QUERY_LIMIT,
+    });
+
+    if (registrations.length === 0) return 0;
+
+    const { count } = await this.prisma.eventNotification.createMany({
+      data: registrations.map((registration) => ({
+        registrationId: registration.id,
+        kind: EventNotificationKind.JOIN_OPEN,
+        scheduleVersion: scheduleVersionByEventId.get(registration.eventId) ?? 0,
+      })),
+      skipDuplicates: true,
+    });
+    return count;
   }
 
   private async claim(limit: number) {

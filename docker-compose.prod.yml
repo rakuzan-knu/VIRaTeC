@@ -69,7 +69,7 @@ services:
           memory: 256M
 
   minio:
-    image: cgr.dev/chainguard/minio:latest
+    image: ${MINIO_IMAGE:-minio/minio:RELEASE.2025-02-28T09-55-16Z}
     restart: unless-stopped
     command: server /data --console-address ":9001"
     environment:
@@ -90,7 +90,7 @@ services:
           memory: 256M
 
   minio-init:
-    image: amazon/aws-cli:latest
+    image: ${AWS_CLI_IMAGE:-amazon/aws-cli:2.24.0}
     depends_on:
       - minio
     restart: 'no'
@@ -116,7 +116,7 @@ services:
     build:
       context: .
       dockerfile: apps/backend/Dockerfile
-    image: ${DOCKER_REGISTRY:-viratec}/backend:${IMAGE_TAG:-latest}
+    image: ${DOCKER_REGISTRY:-viratec}/backend:${IMAGE_TAG:?IMAGE_TAG is required}
     restart: unless-stopped
     environment:
       DATABASE_URL: postgresql://${POSTGRES_USER:-viratec_user}:${POSTGRES_PASSWORD:?POSTGRES_PASSWORD is required}@postgres:5432/${POSTGRES_DB:-viratec_db}?schema=public
@@ -125,6 +125,7 @@ services:
       JWT_ACCESS_TTL: ${JWT_ACCESS_TTL:-15m}
       JWT_REFRESH_SECRET: ${JWT_REFRESH_SECRET:?JWT_REFRESH_SECRET is required}
       JWT_REFRESH_TTL: ${JWT_REFRESH_TTL:-7d}
+      TOTP_ENCRYPTION_KEY: ${TOTP_ENCRYPTION_KEY:?TOTP_ENCRYPTION_KEY is required}
       GOOGLE_CLIENT_ID: ${GOOGLE_CLIENT_ID:-}
       CORS_ORIGIN: ${CORS_ORIGIN:-http://localhost}
       PORT: 3000

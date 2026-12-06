@@ -294,9 +294,10 @@ function dispatcher(
       delete: async ({ where }: { where: { id: string } }) => {
         deleted.push(where.id);
       },
-      deleteMany: async ({ where }: { where: { id: string } }) => {
-        deleted.push(where.id);
-        return { count: 1 };
+      deleteMany: async ({ where }: { where: { id: string | { in: string[] } } }) => {
+        const ids = typeof where.id === 'string' ? [where.id] : where.id.in;
+        deleted.push(...ids);
+        return { count: ids.length };
       },
     },
     $queryRaw: async (_sql: TemplateStringsArray, ...values: unknown[]) => {

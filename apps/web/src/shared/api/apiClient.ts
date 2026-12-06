@@ -175,7 +175,12 @@ class ApiClient {
     }
     const text = await res.text();
     if (!text) return undefined as T;
-    const json: unknown = JSON.parse(text);
+    let json: unknown;
+    try {
+      json = JSON.parse(text);
+    } catch {
+      throw new ApiError(res.status, 'Invalid JSON response from server');
+    }
     return (isRecord(json) && json.data !== undefined ? json.data : json) as T;
   }
 
