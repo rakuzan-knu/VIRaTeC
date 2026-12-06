@@ -76,14 +76,14 @@ export function SiteHeader({ className }: SiteHeaderProps) {
         />
         <div
           className={cn(
-            'relative mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 transition-[height] duration-300 ease-apple xl:px-10 min-[1680px]:px-[60px]',
+            'relative mx-auto flex h-16 max-w-[1440px] items-center justify-between px-5 transition-[height] duration-300 ease-apple desktop-nav:grid desktop-nav:grid-cols-[1fr_auto_1fr] desktop-nav:gap-4 xl:px-10 min-[1680px]:px-[60px]',
             isScrolled ? 'xl:h-[68px]' : 'xl:h-[88px]',
           )}
         >
           <Link
             to={ROUTES.HOME}
             aria-label={common.homeAriaLabel}
-            className="shrink-0 rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-viratec-lime"
+            className="shrink-0 justify-self-start rounded-lg focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-viratec-lime"
           >
             <Logo
               className={cn(
@@ -93,7 +93,11 @@ export function SiteHeader({ className }: SiteHeaderProps) {
             />
           </Link>
 
-          <nav ref={navRef} aria-label={t.mainNav} className="hidden desktop-nav:block">
+          <nav
+            ref={navRef}
+            aria-label={t.mainNav}
+            className="hidden justify-self-center desktop-nav:block"
+          >
             <ul className="flex items-center gap-0.5 2xl:gap-1">
               {mainNav.map((entry) =>
                 entry.type === 'link' ? (
@@ -126,7 +130,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
             </ul>
           </nav>
 
-          <div className="hidden shrink-0 items-center gap-2 desktop-nav:flex">
+          <div className="hidden shrink-0 items-center gap-2 justify-self-end desktop-nav:flex">
             {isAuthenticated ? (
               <AccountMenu />
             ) : (

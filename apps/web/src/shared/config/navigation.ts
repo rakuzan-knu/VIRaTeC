@@ -225,7 +225,6 @@ export const NAVIGATION = mapLocalized(NAV_TEXT, (text): Navigation => {
     research,
     explore,
     main: [
-      { type: 'link', link: home },
       { type: 'group', group: about },
       { type: 'group', group: research },
       { type: 'link', link: publications },
