@@ -62,6 +62,7 @@ interface PageHead {
   noindex?: boolean;
   publishedTime?: string;
   lastmod?: string;
+  extraMeta?: { name: string; content: string }[];
   jsonLd?: Record<string, unknown>[];
 }
 
@@ -235,6 +236,7 @@ const renderHead = (
     image,
     noindex = false,
     publishedTime,
+    extraMeta = [],
     jsonLd = [],
   }: PageHead,
 ) => {
@@ -258,6 +260,7 @@ const renderHead = (
     meta('property', 'og:locale', SOCIAL_LOCALE[locale]),
     meta('property', 'og:locale:alternate', SOCIAL_LOCALE[otherLocale(locale)]),
     publishedTime && meta('property', 'article:published_time', publishedTime),
+    ...extraMeta.map(({ name, content }) => meta('name', name, content)),
     meta('name', 'twitter:title', title),
     meta('name', 'twitter:description', description),
     meta('name', 'twitter:image', image.url),
@@ -397,6 +400,82 @@ const staticBreadcrumbs = (
   return breadcrumbJsonLd(site, items);
 };
 
+const faqJsonLd = (items: { question: string; answer: string }[]): Record<string, unknown> => ({
+  '@context': 'https://schema.org',
+  '@type': 'FAQPage',
+  mainEntity: items.map(({ question, answer }) => ({
+    '@type': 'Question',
+    name: question,
+    acceptedAnswer: {
+      '@type': 'Answer',
+      text: answer,
+    },
+  })),
+});
+
+const pageFaqJsonLd = (base: string, locale: Locale): Record<string, unknown> | undefined => {
+  if (base === ROUTES.VIRATEC) {
+    return faqJsonLd(
+      locale === 'en'
+        ? [
+            {
+              question: 'What is VIRaTeC at Taras Shevchenko National University of Kyiv?',
+              answer:
+                'VIRaTeC (Virtual Innovative Research & Technology Community) is an international educational and research network founded in 2019 at Taras Shevchenko National University of Kyiv by the Faculty of Information Technology (FIT) and the Educational and Scientific Institute of Philology (ESIP).',
+            },
+            {
+              question: 'What research areas does VIRaTeC focus on?',
+              answer:
+                'VIRaTeC connects IT, linguistics, and education across Artificial Intelligence, Natural Language Processing (NLP), computational linguistics, cybersecurity, EdTech, English for Specific Purposes (ESP), and intercultural communication.',
+            },
+          ]
+        : [
+            {
+              question:
+                'Що таке VIRaTeC у Київському національному університеті імені Тараса Шевченка?',
+              answer:
+                'VIRaTeC (Virtual Innovative Research & Technology Community) — це міжнародна освітня та наукова спільнота, заснована у 2019 році на базі Факультету інформаційних технологій (ФІТ) та Навчально-наукового інституту філології (ННІФ) КНУ імені Тараса Шевченка.',
+            },
+            {
+              question: 'Якими напрямами досліджень займається VIRaTeC?',
+              answer:
+                'VIRaTeC поєднує ІТ, лінгвістику та освіту: штучний інтелект (ШІ), обробку природної мови (NLP), комп’ютерну лінгвістику, кібербезпеку, EdTech, ESP та міжкультурну комунікацію в межах міжнародних COIL-проєктів.',
+            },
+          ],
+    );
+  }
+  if (base === ROUTES.OPPORTUNITIES) {
+    return faqJsonLd(
+      locale === 'en'
+        ? [
+            {
+              question: 'How can students join VIRaTeC COIL projects and workshops?',
+              answer:
+                'Students from KNU and partner universities can join open international COIL projects, research teams, and workshops by registering on viratec.knu.ua or contacting the coordinators at coil.knu@gmail.com.',
+            },
+            {
+              question: 'How can a university or researcher partner with VIRaTeC?',
+              answer:
+                'Universities and faculty members can propose joint COIL modules, guest lectures, or interdisciplinary research collaborations via the Contact page on viratec.knu.ua.',
+            },
+          ]
+        : [
+            {
+              question: 'Як студентам долучитися до COIL-проєктів та воркшопів VIRaTeC?',
+              answer:
+                'Студенти КНУ та університетів-партнерів можуть приєднатися до відкритих міжнародних COIL-проєктів, дослідницьких команд і воркшопів, зареєструвавшись на viratec.knu.ua або написавши на coil.knu@gmail.com.',
+            },
+            {
+              question: 'Як університету чи досліднику стати партнером VIRaTeC?',
+              answer:
+                'Університети та викладачі можуть запропонувати спільні COIL-модулі, гостьові лекції або міждисциплінарні наукові проєкти через сторінку Контакти на viratec.knu.ua.',
+            },
+          ],
+    );
+  }
+  return undefined;
+};
+
 const staticPages = (site: Site, locale: Locale): Page[] =>
   Object.entries(PAGE_SEO).flatMap(([base, seo]) => {
     if (!seo) return [];
@@ -404,12 +483,14 @@ const staticPages = (site: Site, locale: Locale): Page[] =>
     const { title, description } = pickLocalized(seo, locale);
     const fullTitle = formatTitle(title, locale);
     const metaDescription = toMetaDescription(description);
+    const faq = pageFaqJsonLd(base, locale);
     const jsonLd =
       base === ROUTES.HOME
         ? []
         : [
             webPageJsonLd(site, base, path, fullTitle, metaDescription, locale),
             staticBreadcrumbs(site, base, path, title ?? fullTitle, locale),
+            ...(faq ? [faq] : []),
           ];
     return [
       {
@@ -477,6 +558,23 @@ const publicationPages = (
     const coverUrl = findEmittedAsset(site, bundle, publication.image);
     const image = coverUrl ? { url: coverUrl, alt: publication.title } : site.defaultImage(locale);
 
+    const citationMeta: { name: string; content: string }[] = [
+      { name: 'citation_title', content: publication.title },
+      { name: 'citation_publication_date', content: String(publication.year) },
+      {
+        name: 'citation_publisher',
+        content: 'VIRaTeC, Taras Shevchenko National University of Kyiv',
+      },
+      { name: 'citation_language', content: locale },
+      { name: 'citation_public_url', content: site.url(path) },
+      ...(publication.detail?.authors
+        ? publication.detail.authors
+            .split(/,\s*/)
+            .filter(Boolean)
+            .map((author) => ({ name: 'citation_author', content: author }))
+        : []),
+    ];
+
     return {
       path,
       base,
@@ -487,6 +585,7 @@ const publicationPages = (
       image,
       publishedTime: `${publication.year}-01-01`,
       lastmod: `${publication.year}-01-01`,
+      extraMeta: citationMeta,
       jsonLd: [
         publicationJsonLd(site, publication, path, description, image.url, locale),
         breadcrumbJsonLd(site, [
