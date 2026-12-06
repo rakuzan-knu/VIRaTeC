@@ -25,40 +25,28 @@ const HEADER_MESSAGES = defineMessages({
 });
 
 const SCROLL_THRESHOLD = 12;
-const HIDE_OFFSET = 160;
-const HIDE_DELTA = 6;
 const NAV_LINK_CLASS =
   'rounded-full px-2.5 py-2 text-sm whitespace-nowrap transition-colors duration-200 hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime 2xl:px-3.5 2xl:text-[15px]';
 
-function useHeaderScroll() {
+function useHeaderScrolled() {
   const [isScrolled, setIsScrolled] = useState(false);
-  const [isHidden, setIsHidden] = useState(false);
 
   useEffect(() => {
-    let lastY = window.scrollY;
-
-    const update = () => {
-      const y = window.scrollY;
-      const delta = y - lastY;
-      setIsScrolled(y > SCROLL_THRESHOLD);
-      if (y < HIDE_OFFSET || delta < -HIDE_DELTA) setIsHidden(false);
-      else if (delta > HIDE_DELTA) setIsHidden(true);
-      if (Math.abs(delta) > HIDE_DELTA) lastY = y;
-    };
+    const update = () => setIsScrolled(window.scrollY > SCROLL_THRESHOLD);
 
     update();
     window.addEventListener('scroll', update, { passive: true });
     return () => window.removeEventListener('scroll', update);
   }, []);
 
-  return { isScrolled, isHidden };
+  return isScrolled;
 }
 
 export function SiteHeader({ className }: SiteHeaderProps) {
   const [openDropdown, setOpenDropdown] = useState<string | null>(null);
   const [isMobileMenuOpen, setIsMobileMenuOpen] = useState(false);
   const navRef = useRef<HTMLElement>(null);
-  const { isScrolled, isHidden } = useHeaderScroll();
+  const isScrolled = useHeaderScrolled();
   const { main: mainNav } = useNavigation();
   const common = useCommonMessages();
   const t = useLocalized(HEADER_MESSAGES);
@@ -73,8 +61,7 @@ export function SiteHeader({ className }: SiteHeaderProps) {
     <>
       <header
         className={cn(
-          'group fixed inset-x-0 top-0 z-40 font-viratec transition-transform duration-500 ease-apple [view-transition-name:site-header] focus-within:translate-y-0 motion-reduce:transition-none',
-          isHidden && openDropdown === null && !isMobileMenuOpen && '-translate-y-full',
+          'group fixed inset-x-0 top-0 z-40 font-viratec [view-transition-name:site-header]',
           className,
         )}
       >
