@@ -322,6 +322,36 @@ export const PAGE_SEO_ENTRIES: PageSeoEntry[] = [
     },
   },
   {
+    route: ROUTES.EVENTS,
+    seo: {
+      en: {
+        title: 'Events',
+        description:
+          'Upcoming and past VIRaTeC workshops, seminars, guest lectures and international COIL sessions at Taras Shevchenko National University of Kyiv.',
+      },
+      uk: {
+        title: 'Події',
+        description:
+          'Найближчі та минулі воркшопи, семінари, гостьові лекції та міжнародні COIL-сесії VIRaTeC у Київському національному університеті імені Тараса Шевченка.',
+      },
+      de: {
+        title: 'Events',
+        description:
+          'Upcoming and past VIRaTeC workshops, seminars, guest lectures and international COIL sessions at Taras Shevchenko National University of Kyiv.',
+      },
+      fr: {
+        title: 'Events',
+        description:
+          'Upcoming and past VIRaTeC workshops, seminars, guest lectures and international COIL sessions at Taras Shevchenko National University of Kyiv.',
+      },
+      ar: {
+        title: 'Events',
+        description:
+          'Upcoming and past VIRaTeC workshops, seminars, guest lectures and international COIL sessions at Taras Shevchenko National University of Kyiv.',
+      },
+    },
+  },
+  {
     route: ROUTES.CONTACT,
     seo: {
       en: {

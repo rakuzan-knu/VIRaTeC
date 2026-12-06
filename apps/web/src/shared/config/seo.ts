@@ -10,10 +10,13 @@ export const DEFAULT_TITLE: Localized<string> = {
 
 export const OG_IMAGE = {
   path: '/social-cover-20261106.jpg',
-  width: 1672,
-  height: 941,
+  width: 1200,
+  height: 630,
   type: 'image/jpeg',
-  alt: 'VIRaTeC — Virtual Innovative Research & Technology Community, КНУ імені Тараса Шевченка',
+  alt: {
+    en: 'VIRaTeC — Virtual Innovative Research & Technology Community, Taras Shevchenko National University of Kyiv',
+    uk: 'VIRaTeC — Virtual Innovative Research & Technology Community, КНУ імені Тараса Шевченка',
+  } satisfies Localized<string>,
 } as const;
 
 export interface PageSeo {
@@ -38,6 +41,11 @@ export const NOINDEX_PATHS: readonly string[] = [
   ROUTES.FORGOT_PASSWORD,
   ROUTES.VERIFY_EMAIL,
   ROUTES.ACCOUNT,
+  ROUTES.ADMIN,
+  ROUTES.ADMIN_USERS,
+  ROUTES.ADMIN_AUDIT,
+  ROUTES.ADMIN_CONTENT,
+  ROUTES.EVENT_UNSUBSCRIBE,
 ];
 
 export const ROBOTS_INDEX =

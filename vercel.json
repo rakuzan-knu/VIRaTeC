@@ -20,7 +20,7 @@
         { "src": "/assets/(.*)", "status": 404 },
         { "src": "/(.*)", "dest": "/$1.html", "check": true },
         {
-          "src": "/(login|register|forgot-password|verify-email|account|admin(?:/.*)?|people(?:/[^/]+)?|events(?:/[^/]+)?|(?:en/)?publications/[^/]+|(?:en/)?research/projects/[^/]+)(?:\\.html)?",
+          "src": "/(login|register|forgot-password|verify-email|account|admin(?:/.*)?|people(?:/[^/]+)?|(?:en/)?events(?:/[^/]+)?|(?:en/)?publications/[^/]+|(?:en/)?research/projects/[^/]+)(?:\\.html)?",
           "dest": "/spa.html"
         },
         { "src": "/(.*)", "dest": "/spa.html", "status": 404 }

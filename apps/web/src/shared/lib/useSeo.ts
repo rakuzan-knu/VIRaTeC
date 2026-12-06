@@ -94,7 +94,7 @@ export function useSeo(
     const url = absoluteUrl(path, ENV.SITE_URL);
     const imageUrl = absoluteUrl(image ?? OG_IMAGE.path, ENV.SITE_URL);
     const isDefaultImage = !image;
-    const imageAlt = isDefaultImage ? OG_IMAGE.alt : fullTitle;
+    const imageAlt = isDefaultImage ? pickLocalized(OG_IMAGE.alt, locale) : fullTitle;
 
     document.title = fullTitle;
     setCanonical(url);

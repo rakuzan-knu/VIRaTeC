@@ -4,10 +4,12 @@ import { QueryClient, dehydrate, type DehydratedState } from '@tanstack/react-qu
 import type { PublicationDto } from '@viratec/contracts';
 import { App } from './app/App';
 import { routes } from './app/providers/router';
+import { eventKeys, type EventResponse } from './entities/event';
 import { projectKeys, type Project } from './entities/project';
 import { publicationKeys } from './entities/publication';
 import {
   ROUTES,
+  buildEventPath,
   buildProjectPath,
   isEnglishPath,
   stripEnglishPrefix,
@@ -20,6 +22,7 @@ const PRERENDER_ORIGIN = 'http://prerender.local';
 export interface PrerenderData {
   publications: PublicationDto[];
   projects: Project[];
+  events: EventResponse[];
 }
 
 export interface PrerenderResult {
@@ -37,6 +40,19 @@ function seedQueries(client: QueryClient, pathname: string, data: PrerenderData)
   } else if (pathname.startsWith(`${ROUTES.PROJECTS}/`)) {
     const project = data.projects.find((item) => buildProjectPath(item.id) === pathname);
     if (project) client.setQueryData(projectKeys.detail(project.id), project);
+  } else if (pathname === ROUTES.EVENTS && data.events.length > 0) {
+    const now = Date.now();
+    client.setQueryData(
+      eventKeys.list('upcoming'),
+      data.events.filter((item) => Date.parse(item.endDate) >= now),
+    );
+    client.setQueryData(
+      eventKeys.list('past'),
+      data.events.filter((item) => Date.parse(item.endDate) < now),
+    );
+  } else if (pathname.startsWith(`${ROUTES.EVENTS}/`)) {
+    const event = data.events.find((item) => buildEventPath(item.id) === pathname);
+    if (event) client.setQueryData(eventKeys.detail(event.id), event);
   }
 }
 

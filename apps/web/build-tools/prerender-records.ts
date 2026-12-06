@@ -1,11 +1,13 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import type { PublicationDto } from '@viratec/contracts';
+import type { EventResponse } from '../src/entities/event/model/types';
 import type { Project } from '../src/entities/project/model/types';
 
 export interface PrerenderRecords {
   publications: PublicationDto[];
   projects: Project[];
+  events: EventResponse[];
 }
 
 interface ApiPage<T> {
@@ -17,7 +19,7 @@ const CACHE_FILE = 'node_modules/.cache/viratec-prerender/records.json';
 const API_TIMEOUT_MS = 15_000;
 const PROJECT_PAGE_LIMIT = 100;
 
-export const EMPTY_RECORDS: PrerenderRecords = { publications: [], projects: [] };
+export const EMPTY_RECORDS: PrerenderRecords = { publications: [], projects: [], events: [] };
 
 const getPage = async <T>(url: string): Promise<ApiPage<T>> => {
   const response = await fetch(url, { signal: AbortSignal.timeout(API_TIMEOUT_MS) });
@@ -45,6 +47,22 @@ const fetchProjects = async (apiUrl: (path: string) => string) => {
   return projects;
 };
 
+const fetchEvents = async (apiUrl: (path: string) => string) => {
+  const [upcoming, past] = await Promise.all([
+    getPage<EventResponse[]>(apiUrl('/api/v1/events?scope=upcoming')),
+    getPage<EventResponse[]>(apiUrl('/api/v1/events?scope=past')),
+  ]);
+  const combined = [
+    ...(Array.isArray(upcoming.data) ? upcoming.data : []),
+    ...(Array.isArray(past.data) ? past.data : []),
+  ];
+  const unique = new Map<string, EventResponse>();
+  for (const event of combined) {
+    unique.set(event.id, event);
+  }
+  return [...unique.values()];
+};
+
 const attempt = async <T>(
   label: string,
   load: () => Promise<T[]>,
@@ -65,6 +83,7 @@ export const fetchRecords = async (
 ): Promise<PrerenderRecords> => ({
   publications: await attempt('Publication', () => fetchPublications(apiUrl), warn),
   projects: await attempt('Project', () => fetchProjects(apiUrl), warn),
+  events: await attempt('Event', () => fetchEvents(apiUrl), warn),
 });
 
 export const saveRecords = async (root: string, records: PrerenderRecords) => {

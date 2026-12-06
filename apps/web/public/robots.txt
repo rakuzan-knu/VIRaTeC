@@ -17,6 +17,13 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+Disallow: /events/unsubscribe
 Disallow: /*.map$
 Disallow: /assets/*.map
 
@@ -24,26 +31,63 @@ Disallow: /assets/*.map
 User-agent: GPTBot
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+Disallow: /events/unsubscribe
 
 User-agent: ChatGPT-User
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
 
 User-agent: PerplexityBot
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
 
 User-agent: ClaudeBot
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+Disallow: /events/unsubscribe
 
 User-agent: Claude-Web
 Allow: /
+Disallow: /api/
+Disallow: /admin
+Disallow: /account
 
 User-agent: Google-Extended
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+Disallow: /events/unsubscribe
 
 User-agent: Applebot-Extended
 Allow: /
 Disallow: /api/
+Disallow: /admin
+Disallow: /account
+Disallow: /login
+Disallow: /register
+Disallow: /forgot-password
+Disallow: /verify-email
+Disallow: /events/unsubscribe
 
 Sitemap: https://viratec.knu.ua/sitemap.xml
