@@ -24,9 +24,9 @@ const CONTACT_SECTION_ID = 'contact';
 
 const LABEL_CLASS = 'text-[13px] font-medium leading-[18px] text-white';
 const LINK_CLASS =
-  'rounded text-sm leading-5 text-viratec-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime';
+  'inline-flex min-h-6 items-center rounded py-0.5 text-sm leading-5 text-viratec-muted transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime';
 const ICON_LINK_CLASS =
-  'flex size-10 items-center justify-center rounded-full border border-white/10 bg-white/4 transition-colors hover:border-white/22 hover:bg-white/10';
+  'flex size-11 items-center justify-center rounded-full border border-white/10 bg-white/4 transition-colors hover:border-white/22 hover:bg-white/10';
 
 function ContactLinks() {
   const common = useCommonMessages();
@@ -36,7 +36,7 @@ function ContactLinks() {
       <li>
         <a
           href={`mailto:${CONTACT_EMAIL}`}
-          className="rounded-sm text-sm leading-5 text-viratec-cyan underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-cyan"
+          className="inline-flex min-h-6 items-center rounded-sm py-0.5 text-sm leading-5 text-viratec-cyan underline-offset-4 hover:underline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-cyan"
         >
           {CONTACT_EMAIL}
         </a>
@@ -94,7 +94,7 @@ function AccordionSection({
         />
       </button>
       {isOpen && (
-        <ul id={panelId} className="flex flex-col gap-3 pb-[18px]">
+        <ul id={panelId} className="flex flex-col gap-1.5 pb-[18px]">
           {children}
         </ul>
       )}
@@ -231,14 +231,14 @@ export function SiteFooter() {
                 <h2 id={`footer-heading-${group.id}`} className={LABEL_CLASS}>
                   {group.label}
                 </h2>
-                <ul className="flex flex-col gap-3">
+                <ul className="flex flex-col gap-1.5">
                   <GroupLinks group={group} />
                 </ul>
               </nav>
             ))}
             <div className="flex flex-col gap-4">
               <h2 className={LABEL_CLASS}>{t.contact}</h2>
-              <ul className="flex flex-col gap-3">
+              <ul className="flex flex-col gap-1.5">
                 <ContactLinks />
               </ul>
             </div>
@@ -270,14 +270,14 @@ export function SiteFooter() {
 
         <div className="h-px w-full bg-white/8" />
 
-        <div className="flex flex-col gap-2.5 text-[13px] leading-[18px] text-viratec-subtle min-[800px]:flex-row min-[800px]:justify-between">
+        <div className="flex flex-col gap-2.5 text-[13px] leading-[18px] text-viratec-subtle min-[800px]:flex-row min-[800px]:items-center min-[800px]:justify-between">
           <p>{t.copyright}</p>
-          <ul className="flex flex-wrap gap-x-6 gap-y-2">
+          <ul className="flex flex-wrap items-center gap-x-6 gap-y-1">
             {legalLinks.map((link) => (
               <li key={link.to}>
                 <Link
                   to={link.to}
-                  className="rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+                  className="inline-flex min-h-6 items-center rounded-sm py-1 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
                 >
                   {link.label}
                 </Link>
@@ -288,7 +288,7 @@ export function SiteFooter() {
                 type="button"
                 aria-keyshortcuts={HOTKEYS.help.aria}
                 onClick={() => openShortcutsHelp(true)}
-                className="cursor-pointer rounded-sm transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
+                className="inline-flex min-h-6 cursor-pointer items-center rounded-sm py-1 transition-colors hover:text-white focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
               >
                 {t.keyboardShortcuts}
               </button>

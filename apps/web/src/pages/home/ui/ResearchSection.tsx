@@ -36,13 +36,14 @@ export function ResearchSection() {
         <ul className="grid gap-4 lg:grid-cols-3 lg:gap-5">
           {research.projects.map((project) => (
             <li key={project.title}>
-              <Link
-                to={project.to}
+              <article
                 onPointerMove={trackSpotlight}
-                className={`${CARD_CLASS} ${CARD_LINK_CLASS} h-full gap-4 transition-transform duration-300 ease-apple hover:-translate-y-0.5 motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-[400px] lg:gap-5`}
+                className={`${CARD_CLASS} ${CARD_LINK_CLASS} relative h-full gap-4 transition-transform duration-300 ease-apple hover:-translate-y-0.5 focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-viratec-lime motion-reduce:transition-none motion-reduce:hover:translate-y-0 lg:min-h-[400px] lg:gap-5`}
               >
                 <h3 className="font-display text-[26px] leading-[30px] font-medium tracking-[-0.025em] text-white lg:text-[34px] lg:leading-[38px]">
-                  {project.title}
+                  <Link to={project.to} className="after:absolute after:inset-0 focus:outline-none">
+                    {project.title}
+                  </Link>
                 </h3>
                 <p className="text-[15px] leading-[23px] text-viratec-muted lg:text-base lg:leading-[26px]">
                   {project.description}
@@ -56,7 +57,7 @@ export function ResearchSection() {
                     <ArrowRight className="size-[18px] rtl:rotate-180" />
                   </span>
                 </span>
-              </Link>
+              </article>
             </li>
           ))}
         </ul>

@@ -46,12 +46,12 @@ export function PartnerNetwork() {
         <PartnerMarqueeButton
           label={marquee.isPausedByUser ? messages.resume : messages.pause}
           onClick={marquee.togglePaused}
-          className="size-7 motion-reduce:hidden"
+          className="size-11 motion-reduce:hidden"
         >
           {marquee.isPausedByUser ? (
-            <Play aria-hidden="true" className="size-3.5" />
+            <Play aria-hidden="true" className="size-4" />
           ) : (
-            <Pause aria-hidden="true" className="size-3.5" />
+            <Pause aria-hidden="true" className="size-4" />
           )}
         </PartnerMarqueeButton>
       </div>

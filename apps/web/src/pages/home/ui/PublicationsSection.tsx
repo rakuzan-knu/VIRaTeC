@@ -31,10 +31,10 @@ export function PublicationsSection() {
         <ul className="grid gap-4 lg:grid-cols-3 lg:gap-5">
           {publications.items.map((publication) => (
             <li key={publication.to}>
-              <Link
-                to={publication.to}
+              <article
                 className={cn(
                   PAPER_CARD_CLASS,
+                  'relative focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-viratec-ink',
                   publication.isUpcoming
                     ? 'border-dashed border-viratec-paper-line-strong'
                     : 'border-viratec-paper-line',
@@ -49,7 +49,12 @@ export function PublicationsSection() {
                     publication.isUpcoming ? 'text-viratec-ink/55' : 'text-viratec-ink',
                   )}
                 >
-                  {publication.title}
+                  <Link
+                    to={publication.to}
+                    className="after:absolute after:inset-0 focus:outline-none"
+                  >
+                    {publication.title}
+                  </Link>
                 </h3>
                 <p className="text-sm leading-[21px] text-viratec-graphite lg:text-[15px] lg:leading-[23px]">
                   {publication.source}
@@ -61,7 +66,7 @@ export function PublicationsSection() {
                     className="size-4 transition-transform duration-200 group-hover/card:translate-x-0.5 motion-reduce:transition-none"
                   />
                 </span>
-              </Link>
+              </article>
             </li>
           ))}
         </ul>

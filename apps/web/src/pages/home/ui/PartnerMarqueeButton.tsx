@@ -20,7 +20,7 @@ export function PartnerMarqueeButton({
       aria-label={label}
       onClick={onClick}
       className={cn(
-        'flex size-10 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/22 bg-white/4 text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime',
+        'flex size-11 shrink-0 cursor-pointer items-center justify-center rounded-full border border-white/22 bg-white/4 text-white transition-colors hover:border-white/40 hover:bg-white/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime',
         className,
       )}
     >

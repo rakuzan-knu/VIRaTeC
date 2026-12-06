@@ -13,7 +13,7 @@ interface PartnerLogoTrackProps {
 export function PartnerLogoTrack({ partners, isClone = false }: PartnerLogoTrackProps) {
   const common = useCommonMessages();
   return (
-    <ul aria-hidden={isClone || undefined} className="flex shrink-0">
+    <ul aria-hidden={isClone || undefined} inert={isClone || undefined} className="flex shrink-0">
       {partners.map((partner) => {
         const content = (
           <>

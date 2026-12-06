@@ -48,7 +48,7 @@ export function DesktopNavDropdown({
           isOpen ? 'visible translate-y-0 opacity-100' : 'invisible -translate-y-1 opacity-0',
         )}
       >
-        <ul className="flex flex-col gap-0.5 rounded-[24px] border border-white/15 bg-[#061a39]/95 p-2 shadow-overlay backdrop-blur-xl">
+        <ul className="flex flex-col gap-0.5 rounded-[24px] border border-white/15 bg-[#061a39] p-2 shadow-overlay backdrop-blur-xl">
           {group.items.map((item) => (
             <li key={item.to}>
               <Link
