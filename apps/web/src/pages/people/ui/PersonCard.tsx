@@ -26,16 +26,18 @@ export function PersonCard({ person, isViewer = false, viewerLabel }: PersonCard
   const extraSkills = person.skills.length - SKILLS_PREVIEW;
 
   return (
-    <Link
-      to={buildPersonPath(person.id)}
-      className="group/card flex h-full flex-col gap-5 rounded-[28px] border border-white/10 bg-white/[0.035] p-6 transition-colors duration-200 hover:border-white/22 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
-    >
+    <article className="group/card relative flex h-full flex-col gap-5 rounded-[28px] border border-white/10 bg-white/[0.035] p-6 transition-colors duration-200 hover:border-white/22 hover:bg-white/[0.06] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-viratec-lime">
       <div className="flex items-center gap-4">
         <UserAvatar name={person.name} avatarUrl={person.avatarUrl} className="size-14 text-lg" />
         <div className="flex min-w-0 flex-col gap-0.5">
           <span className="flex min-w-0 items-center gap-2">
             <h3 className="truncate font-display text-xl leading-7 font-medium tracking-[-0.02em] text-white">
-              {person.name}
+              <Link
+                to={buildPersonPath(person.id)}
+                className="after:absolute after:inset-0 focus:outline-none"
+              >
+                {person.name}
+              </Link>
             </h3>
             {isViewer && viewerLabel && (
               <span className="shrink-0 rounded-full bg-white/10 px-2 py-0.5 text-xs font-medium text-white">
@@ -77,7 +79,7 @@ export function PersonCard({ person, isViewer = false, viewerLabel }: PersonCard
           ))}
         </ul>
       )}
-    </Link>
+    </article>
   );
 }
 

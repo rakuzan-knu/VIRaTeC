@@ -19,10 +19,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
   ].filter((row) => row.value.length > 0);
 
   return (
-    <Link
-      to={buildProjectPath(project.id)}
-      className="group/card flex h-full flex-col gap-4 rounded-[28px] border border-white/10 bg-white/[0.035] px-5 pt-5 pb-7 transition-colors duration-200 hover:border-white/22 hover:bg-white/[0.06] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-viratec-lime"
-    >
+    <article className="group/card relative flex h-full flex-col gap-4 rounded-[28px] border border-white/10 bg-white/[0.035] px-5 pt-5 pb-7 transition-colors duration-200 hover:border-white/22 hover:bg-white/[0.06] focus-within:outline-2 focus-within:outline-offset-2 focus-within:outline-viratec-lime">
       <MediaPlaceholder
         src={getProjectCover(project)}
         alt={project.coverAlt}
@@ -31,7 +28,12 @@ export function ProjectCard({ project }: ProjectCardProps) {
       />
       <div className="flex flex-col gap-3 px-2">
         <h3 className="font-display text-xl leading-[26px] font-medium tracking-[-0.02em] text-white lg:text-2xl lg:leading-[30px]">
-          {project.title}
+          <Link
+            to={buildProjectPath(project.id)}
+            className="after:absolute after:inset-0 focus:outline-none"
+          >
+            {project.title}
+          </Link>
         </h3>
         <p className="line-clamp-3 text-[15px] leading-[22px] text-viratec-muted">
           {project.description}
@@ -49,7 +51,7 @@ export function ProjectCard({ project }: ProjectCardProps) {
         label={labels.viewProject}
         className="mt-auto pt-1 ps-2 text-[15px] font-medium text-viratec-cyan"
       />
-    </Link>
+    </article>
   );
 }
 

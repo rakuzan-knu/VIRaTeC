@@ -12,6 +12,7 @@ const REVEAL_DELAY_MS = 1080;
 const REVEAL_CLASS = 'motion-safe:animate-hero-reveal motion-reduce:animate-hero-fade';
 const SECONDS_PER_LOGO = 5;
 const CAPTION_ID = 'partner-network-caption';
+const MARQUEE_END_ID = 'partner-network-end';
 const ARROW_CLASS = 'hidden sm:flex';
 const ICON_CLASS = 'size-5';
 const TRACK_CLASS =
@@ -56,6 +57,13 @@ export function PartnerNetwork() {
         </PartnerMarqueeButton>
       </div>
 
+      <a
+        href={`#${MARQUEE_END_ID}`}
+        className="sr-only rounded-full bg-viratec-lime px-4 py-2 text-sm font-medium text-viratec-ink focus:not-sr-only focus:outline-2 focus:outline-offset-2 focus:outline-viratec-lime"
+      >
+        {messages.skip}
+      </a>
+
       <div
         ref={marquee.rootRef}
         role="group"
@@ -96,6 +104,7 @@ export function PartnerNetwork() {
           <ChevronRight aria-hidden="true" className={ICON_CLASS} />
         </PartnerMarqueeButton>
       </div>
+      <span id={MARQUEE_END_ID} tabIndex={-1} className="sr-only" />
     </div>
   );
 }
