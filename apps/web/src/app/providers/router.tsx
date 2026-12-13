@@ -118,6 +118,10 @@ export const routes: RouteObject[] = [
             lazy: async () => ({ Component: (await import('@/pages/admin')).AdminAuditPage }),
           },
           {
+            path: ROUTES.ADMIN_LEARNING,
+            lazy: async () => ({ Component: (await import('@/pages/admin')).AdminLearningPage }),
+          },
+          {
             path: ROUTES.ADMIN_CONTENT,
             lazy: async () => ({ Component: (await import('@/pages/admin')).AdminContentPage }),
           },
@@ -229,6 +233,28 @@ export const routes: RouteObject[] = [
         path: ROUTES.EVENT_DETAIL,
         lazy: async () => ({
           Component: (await import('@/pages/event-detail')).EventDetailPage,
+        }),
+      },
+      {
+        path: ROUTES.TEACHING_LEARNING,
+        lazy: async () => ({
+          Component: (await import('@/pages/teaching-learning')).TeachingLearningPage,
+        }),
+      },
+      {
+        path: ROUTES.LEARNING,
+        lazy: async () => ({ Component: (await import('@/pages/learning')).LearningPage }),
+      },
+      {
+        path: ROUTES.LEARNING_UNIT,
+        lazy: async () => ({
+          Component: (await import('@/pages/learning-unit')).LearningUnitPage,
+        }),
+      },
+      {
+        path: ROUTES.CERTIFICATE,
+        lazy: async () => ({
+          Component: (await import('@/pages/certificate')).CertificatePage,
         }),
       },
       {

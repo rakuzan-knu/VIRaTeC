@@ -32,6 +32,30 @@ export interface PageSeoEntry {
 export { DEFAULT_SEO };
 
 const FALLBACK_PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = {
+  [ROUTES.TEACHING_LEARNING]: {
+    en: {
+      title: 'Teaching & Learning',
+      description:
+        'VIRaTeC Digital Learning Lab at KNU: interactive textbooks and trainers, the DATA SPEAKS self-study guide and student-created digital resources.',
+    },
+    uk: {
+      title: 'Викладання та навчання',
+      description:
+        'VIRaTeC Digital Learning Lab при КНУ: інтерактивні посібники й тренажери, посібник DATA SPEAKS і цифрові продукти студентів.',
+    },
+  },
+  [ROUTES.LEARNING]: {
+    en: {
+      title: 'Digital Learning Lab',
+      description:
+        'Interactive units from VIRaTeC at KNU: read charts, explain data and defend a decision in academic English.',
+    },
+    uk: {
+      title: 'Digital Learning Lab',
+      description:
+        'Інтерактивні юніти VIRaTeC при КНУ: читайте графіки, пояснюйте дані й захищайте рішення англійською.',
+    },
+  },
   [ROUTES.EVENTS]: {
     en: {
       title: 'Events',
@@ -61,6 +85,8 @@ export const NOINDEX_PATHS: readonly string[] = [
   ROUTES.ADMIN_USERS,
   ROUTES.ADMIN_AUDIT,
   ROUTES.ADMIN_CONTENT,
+  ROUTES.ADMIN_LEARNING,
+  ROUTES.CERTIFICATE,
   ROUTES.EVENT_UNSUBSCRIBE,
 ];
 

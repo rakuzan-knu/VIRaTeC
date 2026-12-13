@@ -2,7 +2,7 @@ import type { EventAttendeesDto, StaffRole } from '@viratec/contracts';
 
 const FORMULA_PREFIX = /^[=+\-@\t\r]/;
 
-const csvCell = (value: string) => {
+export const csvCell = (value: string) => {
   const safe = FORMULA_PREFIX.test(value) ? `'${value}` : value;
   return `"${safe.replace(/"/g, '""')}"`;
 };

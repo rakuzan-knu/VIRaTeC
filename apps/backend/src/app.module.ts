@@ -14,6 +14,7 @@ import { CommunityModule } from './community/community.module';
 import { SecurityModule } from './security/security.module';
 import { AdminModule } from './admin/admin.module';
 import { ContentModule } from './content/content.module';
+import { LearningModule } from './learning/learning.module';
 
 @Module({
   imports: [
@@ -54,6 +55,7 @@ import { ContentModule } from './content/content.module';
     CommunityModule,
     AdminModule,
     ContentModule,
+    LearningModule,
   ],
 })
 export class AppModule {}

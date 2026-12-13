@@ -10,6 +10,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     sectionsNav: 'Account sections',
     sections: {
       profile: 'Profile',
+      learning: 'Learning',
       saved: 'Saved',
       events: 'Events',
       security: 'Security',
@@ -20,6 +21,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     } satisfies Record<AccountSection, string>,
     descriptions: {
       profile: 'How you appear to researchers, mentors and partners across VIRaTeC.',
+      learning: 'Your progress in the Digital Learning Lab, saved to your account.',
       saved: 'Publications and projects you bookmarked, synced across devices.',
       events: 'Workshops and meetings you subscribed to.',
       security: 'Manage your password, two-step verification and active sessions.',
@@ -58,6 +60,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     sectionsNav: 'Розділи облікового запису',
     sections: {
       profile: 'Профіль',
+      learning: 'Навчання',
       saved: 'Збережене',
       events: 'Події',
       security: 'Безпека',
@@ -68,6 +71,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     },
     descriptions: {
       profile: 'Як вас бачать дослідники, ментори та партнери VIRaTeC.',
+      learning: 'Ваш прогрес у Digital Learning Lab, збережений в акаунті.',
       saved: 'Публікації та проєкти, які ви зберегли, — синхронізуються між пристроями.',
       events: 'Воркшопи та зустрічі, на які ви підписалися.',
       security: 'Керуйте паролем, двоетапною перевіркою та активними сеансами.',
@@ -106,6 +110,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     sectionsNav: 'Kontobereiche',
     sections: {
       profile: 'Profil',
+      learning: 'Lernen',
       saved: 'Gespeichert',
       events: 'Veranstaltungen',
       security: 'Sicherheit',
@@ -116,6 +121,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     } satisfies Record<AccountSection, string>,
     descriptions: {
       profile: 'Wie Sie für Forschende, Mentorinnen, Mentoren und Partner bei VIRaTeC erscheinen.',
+      learning: 'Ihr Fortschritt im Digital Learning Lab, in Ihrem Konto gespeichert.',
       saved: 'Von Ihnen gemerkte Publikationen und Projekte, geräteübergreifend synchronisiert.',
       events: 'Workshops und Treffen, die Sie abonniert haben.',
       security: 'Verwalten Sie Passwort, Zwei-Faktor-Verifizierung und aktive Sitzungen.',
@@ -154,6 +160,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     sectionsNav: 'Sections du compte',
     sections: {
       profile: 'Profil',
+      learning: 'Apprentissage',
       saved: 'Enregistrés',
       events: 'Événements',
       security: 'Sécurité',
@@ -164,6 +171,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     } satisfies Record<AccountSection, string>,
     descriptions: {
       profile: 'Comment vous apparaissez aux chercheurs, mentors et partenaires de VIRaTeC.',
+      learning: 'Votre progression dans le Digital Learning Lab, enregistrée sur votre compte.',
       saved: 'Publications et projets que vous avez enregistrés, synchronisés sur vos appareils.',
       events: 'Ateliers et réunions auxquels vous êtes inscrit.',
       security: 'Gérez votre mot de passe, la validation en deux étapes et les sessions actives.',
@@ -202,6 +210,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     sectionsNav: 'أقسام الحساب',
     sections: {
       profile: 'الملف الشخصي',
+      learning: 'التعلّم',
       saved: 'المحفوظات',
       events: 'الفعاليات',
       security: 'الأمان',
@@ -212,6 +221,7 @@ const ACCOUNT_MESSAGES = defineMessages({
     } satisfies Record<AccountSection, string>,
     descriptions: {
       profile: 'كيف تظهر للباحثين والمرشدين والشركاء في VIRaTeC.',
+      learning: 'تقدّمك في Digital Learning Lab محفوظ في حسابك.',
       saved: 'المنشورات والمشاريع التي حفظتها، متزامنة عبر أجهزتك.',
       events: 'ورش العمل واللقاءات التي اشتركت فيها.',
       security: 'أدِر كلمة المرور والتحقق بخطوتين والجلسات النشطة.',

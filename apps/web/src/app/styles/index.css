@@ -114,6 +114,70 @@
   --color-viratec-sheet: #0b1d3d;
   --color-viratec-backdrop: rgba(1, 6, 18, 0.72);
 
+  --color-chart-cyan: #4fd8ff;
+  --color-chart-lime: #b5fa67;
+  --color-chart-amber: #ffd166;
+  --color-chart-pink: #ff86b7;
+  --color-chart-violet: #c792ff;
+  --color-chart-blue: #4b7ee8;
+
+  --animate-learn-grow: learn-grow 0.8s var(--ease-apple) both;
+  --animate-learn-draw: learn-draw 1.2s ease-in-out both;
+  --animate-learn-pop: learn-pop 0.5s var(--ease-apple) both;
+  --animate-learn-rise: learn-rise 0.45s var(--ease-apple) both;
+  --animate-learn-shake: learn-shake 0.45s ease-in-out;
+
+  @keyframes learn-grow {
+    from {
+      transform: scaleY(0);
+    }
+    to {
+      transform: scaleY(1);
+    }
+  }
+
+  @keyframes learn-draw {
+    from {
+      stroke-dashoffset: 1;
+    }
+    to {
+      stroke-dashoffset: 0;
+    }
+  }
+
+  @keyframes learn-pop {
+    from {
+      opacity: 0;
+      transform: scale(0.4);
+    }
+    to {
+      opacity: 1;
+      transform: scale(1);
+    }
+  }
+
+  @keyframes learn-rise {
+    from {
+      opacity: 0;
+      transform: translate3d(0, 18px, 0);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes learn-shake {
+    20%,
+    60% {
+      transform: translate3d(-8px, 0, 0);
+    }
+    40%,
+    80% {
+      transform: translate3d(8px, 0, 0);
+    }
+  }
+
   --shadow-overlay: 0 30px 80px -20px rgba(0, 5, 26, 0.8);
   --shadow-menu: 0 24px 60px 0 rgba(0, 5, 26, 0.55);
   --shadow-sticky-bar: 0 20px 50px -20px rgba(0, 5, 26, 0.9);
@@ -1711,5 +1775,11 @@
 
   @media (prefers-reduced-motion: reduce) {
     animation: none;
+  }
+}
+
+@media print {
+  body:has(> .learning-print) > :not(.learning-print) {
+    display: none !important;
   }
 }

@@ -13,6 +13,9 @@ const ResearchSection = lazy(async () => ({
 const PublicationsSection = lazy(async () => ({
   default: (await import('./PublicationsSection')).PublicationsSection,
 }));
+const LearningSection = lazy(async () => ({
+  default: (await import('./LearningSection')).LearningSection,
+}));
 const GetInvolvedSection = lazy(async () => ({
   default: (await import('./GetInvolvedSection')).GetInvolvedSection,
 }));
@@ -29,6 +32,7 @@ export function HomePage() {
             about: <AboutSection />,
             research: <ResearchSection />,
             publications: <PublicationsSection />,
+            learning: <LearningSection />,
             getInvolved: <GetInvolvedSection />,
           }}
         />

@@ -1,6 +1,14 @@
 import { useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
-import { Bookmark, Eye, LayoutDashboard, LogOut, PencilRuler, UserRound } from 'lucide-react';
+import {
+  Bookmark,
+  Eye,
+  GraduationCap,
+  LayoutDashboard,
+  LogOut,
+  PencilRuler,
+  UserRound,
+} from 'lucide-react';
 import { AdminPermission, StaffRole } from '@viratec/contracts';
 import { useKnownAccounts, useSessionStore } from '@/entities/session';
 import { useLogout } from '@/features/logout';
@@ -18,6 +26,7 @@ const ACCOUNT_MENU_MESSAGES = defineMessages({
     openAccountMenu: (name: string) => `Account menu for ${name}`,
     myAccount: 'My account',
     profile: 'Edit profile',
+    learning: 'My learning',
     publicProfile: 'My public profile',
     saved: 'Saved',
     adminPanel: 'Admin panel',
@@ -35,6 +44,7 @@ const ACCOUNT_MENU_MESSAGES = defineMessages({
     openAccountMenu: (name: string) => `Меню облікового запису ${name}`,
     myAccount: 'Мій обліковий запис',
     profile: 'Редагувати профіль',
+    learning: 'Моє навчання',
     publicProfile: 'Мій публічний профіль',
     saved: 'Збережене',
     adminPanel: 'Адмін-панель',
@@ -52,6 +62,7 @@ const ACCOUNT_MENU_MESSAGES = defineMessages({
     openAccountMenu: (name: string) => `Kontomenü für ${name}`,
     myAccount: 'Mein Konto',
     profile: 'Profil bearbeiten',
+    learning: 'Mein Lernen',
     publicProfile: 'Mein öffentliches Profil',
     saved: 'Gespeichert',
     adminPanel: 'Adminbereich',
@@ -69,6 +80,7 @@ const ACCOUNT_MENU_MESSAGES = defineMessages({
     openAccountMenu: (name: string) => `Menu du compte de ${name}`,
     myAccount: 'Mon compte',
     profile: 'Modifier le profil',
+    learning: 'Mon apprentissage',
     publicProfile: 'Mon profil public',
     saved: 'Enregistrés',
     adminPanel: 'Administration',
@@ -86,6 +98,7 @@ const ACCOUNT_MENU_MESSAGES = defineMessages({
     openAccountMenu: (name: string) => `قائمة حساب ${name}`,
     myAccount: 'حسابي',
     profile: 'تعديل الملف الشخصي',
+    learning: 'تعلّمي',
     publicProfile: 'ملفي الشخصي العام',
     saved: 'المحفوظات',
     adminPanel: 'لوحة الإدارة',
@@ -121,6 +134,7 @@ export function useAccountMenu() {
     () => [
       { to: ROUTES.ACCOUNT, label: t.profile, icon: UserRound },
       ...(userId ? [{ to: buildPersonPath(userId), label: t.publicProfile, icon: Eye }] : []),
+      { to: buildAccountPath('learning'), label: t.learning, icon: GraduationCap },
       { to: buildAccountPath('saved'), label: t.saved, icon: Bookmark },
       ...(isStaff ? [{ to: ROUTES.ADMIN, label: t.adminPanel, icon: LayoutDashboard }] : []),
       ...(canEditSite ? [{ to: SITE_EDITOR_PATH, label: t.siteEditor, icon: PencilRuler }] : []),

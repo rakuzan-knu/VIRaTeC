@@ -26,10 +26,12 @@ Routes — `apps/web/src/shared/config/routes.ts` (`ROUTES`), router config — 
 | `/publications`, `/publications/:slug`                                   | `publications`, `publication-detail`                                                |
 | `/people`, `/people/:userId`                                             | `people`, `person`                                                                  |
 | `/events`, `/events/:eventId`, `/events/unsubscribe`                     | `events`, `event-detail`, `event-unsubscribe`                                       |
+| `/teaching-learning`, `/learning`                                        | `teaching-learning`, `learning` (textbook PDF in `public/resources`)                |
 | `/opportunities`, `/contact`                                             | `opportunities`, `contact`                                                          |
 | `/terms`, `/privacy`, `/cookies`, `/community-guidelines`                | `legal`                                                                             |
 | `/login`, `/register`, `/forgot-password`                                | `login`, `register`, `forgot-password` (guest routes, `GuestRoute`)                 |
 | `/account`                                                               | `account` (protected, `ProtectedRoute`; the section is the `section` query)         |
+| `/certificates/:code`                                                    | `certificate` (public check of a course certificate, noindex)                       |
 | `/admin`, `/admin/users`, `/admin/audit`                                 | `admin` (`ProtectedRoute`; staff permissions are checked by the API — `StaffGuard`) |
 | `*`                                                                      | `not-found`                                                                         |
 
@@ -37,19 +39,22 @@ Routes — `apps/web/src/shared/config/routes.ts` (`ROUTES`), router config — 
 
 Schema — `apps/backend/prisma/schema.prisma`, migrations — `apps/backend/prisma/migrations`. Prisma enums are mirrored in `packages/contracts/src/enums.ts` — that is the contract with the frontend (it also holds API-only enums such as `OpenToOption`, `LanguageLevel`).
 
-| Model                                        | What it stores                                                                                                                                                             |
-| -------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `User`                                       | account: role (`UserRole`), staff role (`StaffRole`) and permissions (`AdminPermission`), faculty, study level, profile visibility (`ProfileVisibility`), Google link, 2FA |
-| `UserAvatar`                                 | user avatar (binary data + MIME type)                                                                                                                                      |
-| `RefreshToken`, `BackupCode`, `MfaChallenge` | sessions, backup codes and 2FA challenges                                                                                                                                  |
-| `AuditLog`, `RateLimitBucket`                | action audit and rate limiting, both in Postgres                                                                                                                           |
-| `SavedItem`                                  | a user's saved item: `PUBLICATION` or `PROJECT` by `refId`                                                                                                                 |
-| `ResearchPaper`                              | research papers                                                                                                                                                            |
-| `Project`                                    | projects (`ProjectStatus`, faculties, tags, links, `translations` as JSON)                                                                                                 |
-| `Event`                                      | events (`EventType`, dates, venue, online)                                                                                                                                 |
-| `EventRegistration`, `EventNotification`     | event subscriptions and the queue of event emails                                                                                                                          |
-| `Publication`                                | publications and news by `slug`, content as JSON                                                                                                                           |
-| `CommunityPost`, `PostLike`                  | community posts and likes (one like per user)                                                                                                                              |
+| Model                                           | What it stores                                                                                                                                                             |
+| ----------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `User`                                          | account: role (`UserRole`), staff role (`StaffRole`) and permissions (`AdminPermission`), faculty, study level, profile visibility (`ProfileVisibility`), Google link, 2FA |
+| `UserAvatar`                                    | user avatar (binary data + MIME type)                                                                                                                                      |
+| `RefreshToken`, `BackupCode`, `MfaChallenge`    | sessions, backup codes and 2FA challenges                                                                                                                                  |
+| `AuditLog`, `RateLimitBucket`                   | action audit and rate limiting, both in Postgres                                                                                                                           |
+| `SavedItem`                                     | a user's saved item: `PUBLICATION` or `PROJECT` by `refId`                                                                                                                 |
+| `LearningStopProgress`, `LearningCheckpoint`    | Digital Learning Lab: best result per stop and the place left inside a stop                                                                                                |
+| `LearningCertificate`                           | course certificate issued by staff, checked publicly at `/certificates/:code`                                                                                              |
+| `LearningAnswer`, `LearningText`, `LearningDay` | answers with open mistakes, texts the learner wrote, study days                                                                                                            |
+| `ResearchPaper`                                 | research papers                                                                                                                                                            |
+| `Project`                                       | projects (`ProjectStatus`, faculties, tags, links, `translations` as JSON)                                                                                                 |
+| `Event`                                         | events (`EventType`, dates, venue, online)                                                                                                                                 |
+| `EventRegistration`, `EventNotification`        | event subscriptions and the queue of event emails                                                                                                                          |
+| `Publication`                                   | publications and news by `slug`, content as JSON                                                                                                                           |
+| `CommunityPost`, `PostLike`                     | community posts and likes (one like per user)                                                                                                                              |
 
 ## Where content comes from
 

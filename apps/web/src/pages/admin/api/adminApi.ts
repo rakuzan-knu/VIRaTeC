@@ -6,6 +6,12 @@ import type {
   AdminPermission,
   AdminUserDto,
   AuditLogEntryDto,
+  AdminCertificateRow,
+  AdminLearningFilters,
+  LearningCertificate,
+  AdminLearningMistakes,
+  AdminLearningReport,
+  AdminLearningRow,
   RecordData,
   RecordDraftDto,
   RecordResource,
@@ -40,6 +46,18 @@ export const fetchAdminMetrics = () => api.get<AdminMetricsDto>('/admin/metrics'
 
 export const fetchAdminUsers = ({ search, page, staffOnly }: AdminUsersQuery) =>
   api.get<AdminPage<AdminUserDto>>(`/admin/users${toQueryString({ search, page, staffOnly })}`);
+
+export const fetchLearners = (page: number, filters: AdminLearningFilters) =>
+  api.get<AdminPage<AdminLearningRow>>(`/admin/learning${toQueryString({ page, ...filters })}`);
+
+export const fetchLearnersExport = (filters: AdminLearningFilters) =>
+  api.get<AdminLearningRow[]>(`/admin/learning/export${toQueryString({ ...filters })}`);
+
+export const fetchLearningMistakes = (filters: AdminLearningFilters) =>
+  api.get<AdminLearningMistakes>(`/admin/learning/mistakes${toQueryString({ ...filters })}`);
+
+export const fetchLearnerReport = (userId: string) =>
+  api.get<AdminLearningReport>(`/admin/learning/${userId}`);
 
 export const fetchAuditLog = (page: number, action: string) =>
   api.get<AdminPage<AuditLogEntryDto>>(`/admin/audit${toQueryString({ page, action })}`);
@@ -107,3 +125,12 @@ export const fetchContentList = async (resource: RecordResource): Promise<Conten
   }));
   return [...created, ...existing];
 };
+
+export const fetchCertificateRows = () =>
+  api.get<AdminCertificateRow[]>('/admin/learning/certificates');
+
+export const issueCertificateRequest = (userId: string) =>
+  api.post<LearningCertificate>(`/admin/learning/certificates/${userId}`, {});
+
+export const revokeCertificateRequest = (code: string) =>
+  api.delete<LearningCertificate>(`/admin/learning/certificates/${code}`);

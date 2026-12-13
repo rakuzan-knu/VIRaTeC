@@ -10,3 +10,5 @@ export * from './admin.js';
 export * from './pagination.js';
 export * from './content.js';
 export * from './records.js';
+export * from './learning.js';
+export * from './learning-content.js';

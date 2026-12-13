@@ -83,3 +83,5 @@ export const useSessionStore = create<SessionState>((set) => ({
 }));
 
 export const useIsAuthenticated = () => useSessionStore((state) => state.hasSession);
+
+export const useUserId = () => useSessionStore((state) => state.user?.id ?? null);

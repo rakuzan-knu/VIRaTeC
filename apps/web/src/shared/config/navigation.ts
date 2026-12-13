@@ -48,6 +48,8 @@ const NAV_TEXT = defineMessages({
     home: 'Home',
     publications: 'Publications & Media',
     opportunities: 'Opportunities',
+    learning: 'Learning',
+    learningDescription: 'Interactive data literacy units',
     events: 'Events',
     contact: 'Contact / Collaborate',
   },
@@ -73,6 +75,8 @@ const NAV_TEXT = defineMessages({
     home: 'Головна',
     publications: 'Публікації та медіа',
     opportunities: 'Можливості',
+    learning: 'Навчання',
+    learningDescription: 'Інтерактивні юніти з грамотності даних',
     events: 'Події',
     contact: 'Контакти / Співпраця',
   },
@@ -99,6 +103,8 @@ const NAV_TEXT = defineMessages({
     home: 'Startseite',
     publications: 'Publikationen & Medien',
     opportunities: 'Möglichkeiten',
+    learning: 'Lernen',
+    learningDescription: 'Interaktive Einheiten zur Datenkompetenz',
     events: 'Veranstaltungen',
     contact: 'Kontakt / Zusammenarbeit',
   },
@@ -124,6 +130,8 @@ const NAV_TEXT = defineMessages({
     home: 'Accueil',
     publications: 'Publications & médias',
     opportunities: 'Opportunités',
+    learning: 'Apprentissage',
+    learningDescription: 'Modules interactifs de culture des données',
     events: 'Événements',
     contact: 'Contact / Collaboration',
   },
@@ -149,6 +157,8 @@ const NAV_TEXT = defineMessages({
     home: 'الرئيسية',
     publications: 'المنشورات والإعلام',
     opportunities: 'الفرص',
+    learning: 'التعلّم',
+    learningDescription: 'وحدات تفاعلية في محو أمية البيانات',
     events: 'الفعاليات',
     contact: 'تواصل / تعاون',
   },
@@ -163,6 +173,12 @@ export const NAVIGATION = mapLocalized(NAV_TEXT, (text): Navigation => {
     label: text.people,
     to: ROUTES.PEOPLE,
     description: text.peopleDescription,
+  };
+
+  const learning: NavLinkItem = {
+    label: text.learning,
+    to: ROUTES.TEACHING_LEARNING,
+    description: text.learningDescription,
   };
 
   const about: NavGroup = {
@@ -212,6 +228,7 @@ export const NAVIGATION = mapLocalized(NAV_TEXT, (text): Navigation => {
     label: text.explore,
     items: [
       home,
+      learning,
       publications,
       events,
       opportunities,
@@ -227,6 +244,7 @@ export const NAVIGATION = mapLocalized(NAV_TEXT, (text): Navigation => {
     main: [
       { type: 'group', group: about },
       { type: 'group', group: research },
+      { type: 'link', link: learning },
       { type: 'link', link: publications },
       { type: 'link', link: events },
       { type: 'link', link: opportunities },

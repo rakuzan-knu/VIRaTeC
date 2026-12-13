@@ -22,6 +22,7 @@ import { useAccountMessages } from '../model/messages';
 import { useAccountSection } from '../model/useAccountSection';
 import { AccountNav } from './AccountNav';
 import { DataControls } from './DataControls';
+import { LearningSection } from './LearningSection';
 import { PreferencesSection } from './PreferencesSection';
 import { ProfileCompleteness } from './ProfileCompleteness';
 import { SectionCard } from './SectionCard';
@@ -108,6 +109,7 @@ export function AccountPage() {
               <ProfileForm key={account.id} account={account} />
             </section>
           )}
+          {active === 'learning' && <LearningSection />}
           {active === 'saved' && (
             <section className={CARD_CLASS}>
               <SavedList />

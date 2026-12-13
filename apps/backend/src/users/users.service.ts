@@ -219,6 +219,27 @@ export class UsersService {
           orderBy: { joinedAt: 'desc' },
           take: EXPORT_ITEMS_LIMIT,
         },
+        learningStops: {
+          select: { unit: true, stop: true, stars: true, xp: true, completedAt: true },
+          orderBy: [{ unit: 'asc' }, { stop: 'asc' }],
+        },
+        learningCheckpoints: { select: { unit: true, stop: true, data: true, updatedAt: true } },
+        learningAnswers: {
+          select: { stepId: true, right: true, wrong: true, open: true, updatedAt: true },
+          take: EXPORT_ITEMS_LIMIT,
+        },
+        learningTexts: {
+          select: { stepId: true, unit: true, body: true, updatedAt: true },
+          take: EXPORT_ITEMS_LIMIT,
+        },
+        learningCertificates: {
+          select: { code: true, name: true, issuedAt: true, revokedAt: true },
+        },
+        learningDays: {
+          select: { day: true },
+          orderBy: { day: 'desc' },
+          take: EXPORT_ITEMS_LIMIT,
+        },
         refreshTokens: {
           where: { revoked: false, expiresAt: { gt: new Date() } },
           select: {
@@ -248,6 +269,12 @@ export class UsersService {
       eventRegistrations,
       eventAttendances,
       refreshTokens,
+      learningStops,
+      learningCheckpoints,
+      learningAnswers,
+      learningTexts,
+      learningDays,
+      learningCertificates,
       ...account
     } = user;
     return {
@@ -274,6 +301,14 @@ export class UsersService {
       eventRegistrations,
       eventAttendances,
       activeSessions: refreshTokens,
+      learning: {
+        stops: learningStops,
+        checkpoints: learningCheckpoints,
+        answers: learningAnswers,
+        texts: learningTexts,
+        certificates: learningCertificates,
+        days: learningDays,
+      },
     };
   }
 

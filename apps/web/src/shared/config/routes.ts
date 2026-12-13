@@ -30,6 +30,11 @@ export const ROUTES = {
   EVENT_UNSUBSCRIBE: '/events/unsubscribe',
   EVENT_DETAIL: '/events/:eventId',
   CONTACT: '/contact',
+  TEACHING_LEARNING: '/teaching-learning',
+  LEARNING: '/learning',
+  LEARNING_UNIT: '/learning/:unit',
+  ADMIN_LEARNING: '/admin/learning',
+  CERTIFICATE: '/certificates/:code',
 } as const;
 
 export const ENGLISH_PREFIX = '/en';
@@ -50,6 +55,8 @@ export const ENGLISH_ROUTES: readonly string[] = [
   ROUTES.EVENTS,
   ROUTES.EVENT_DETAIL,
   ROUTES.CONTACT,
+  ROUTES.TEACHING_LEARNING,
+  ROUTES.LEARNING,
   ROUTES.TERMS,
   ROUTES.PRIVACY,
   ROUTES.COOKIES,
@@ -84,6 +91,17 @@ export const buildPersonPath = (userId: string) =>
 export const buildEventPath = (eventId: string) =>
   ROUTES.EVENT_DETAIL.replace(':eventId', encodeURIComponent(eventId));
 
+export const buildLearningUnitPath = (
+  unit: number,
+  query?: { stop?: number; review?: boolean },
+) => {
+  const params = new URLSearchParams();
+  if (query?.stop !== undefined) params.set('stop', String(query.stop + 1));
+  if (query?.review) params.set('review', '1');
+  const search = params.toString();
+  return `${ROUTES.LEARNING_UNIT.replace(':unit', String(unit))}${search ? `?${search}` : ''}`;
+};
+
 export const SITE_EDITOR_PARAM = 'edit';
 
 export const SITE_EDITOR_PATH = `/?${SITE_EDITOR_PARAM}=1`;
@@ -96,3 +114,6 @@ export const buildAccountPath = (section?: string) =>
   section
     ? `${ROUTES.ACCOUNT}?${ACCOUNT_SECTION_PARAM}=${encodeURIComponent(section)}#${ACCOUNT_SECTION_ANCHOR}`
     : ROUTES.ACCOUNT;
+
+export const buildCertificatePath = (code: string) =>
+  ROUTES.CERTIFICATE.replace(':code', encodeURIComponent(code));

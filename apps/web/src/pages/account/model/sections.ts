@@ -1,5 +1,6 @@
 export const ACCOUNT_SECTIONS = [
   'profile',
+  'learning',
   'saved',
   'events',
   'security',

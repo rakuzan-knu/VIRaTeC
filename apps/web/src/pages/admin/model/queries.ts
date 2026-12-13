@@ -1,3 +1,4 @@
+import type { AdminLearningFilters } from '@viratec/contracts';
 import { keepPreviousData, useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import type { RecordResource, UpdateStaffAccessRequestDto } from '@viratec/contracts';
 import {
@@ -19,6 +20,10 @@ export const adminKeys = {
   capabilities: () => [...adminKeys.all, 'me'] as const,
   metrics: () => [...adminKeys.all, 'metrics'] as const,
   users: (query: AdminUsersQuery) => [...adminKeys.all, 'users', query] as const,
+  learners: (page: number, filters: AdminLearningFilters) =>
+    [...adminKeys.all, 'learners', page, filters] as const,
+  mistakes: (filters: AdminLearningFilters) => [...adminKeys.all, 'mistakes', filters] as const,
+  learner: (userId: string) => [...adminKeys.all, 'learner', userId] as const,
   audit: (page: number, action: string) => [...adminKeys.all, 'audit', page, action] as const,
   eventAttendees: (eventId: string) => [...adminKeys.all, 'event-attendees', eventId] as const,
   content: (resource?: RecordResource) =>

@@ -13,6 +13,8 @@ const ROUTE_PAGES: Partial<Record<string, string>> = {
   [ROUTES.PUBLICATIONS]: 'publications',
   [ROUTES.OPPORTUNITIES]: 'opportunities',
   [ROUTES.CONTACT]: 'contact',
+  [ROUTES.TEACHING_LEARNING]: 'teaching-learning',
+  [ROUTES.LEARNING]: 'learning',
   [ROUTES.PEOPLE]: 'people',
   [ROUTES.TERMS]: 'legal',
   [ROUTES.PRIVACY]: 'legal',

@@ -2,6 +2,7 @@ import type { ReactNode } from 'react';
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { useQueryClient } from '@tanstack/react-query';
 import {
+  GraduationCap,
   LayoutDashboard,
   Newspaper,
   PencilRuler,
@@ -40,6 +41,12 @@ const NAV_ITEMS = [
     key: 'audit',
     icon: ScrollText,
     permission: AdminPermission.AUDIT_VIEW,
+  },
+  {
+    to: ROUTES.ADMIN_LEARNING,
+    key: 'learning',
+    icon: GraduationCap,
+    permission: AdminPermission.LEARNING_VIEW,
   },
   {
     to: ROUTES.ADMIN_CONTENT,

@@ -26,6 +26,12 @@ colors:
   comet: '#e9ffd0'
   sheet: '#0b1d3d'
   backdrop: 'rgba(1, 6, 18, 0.72)'
+  chartCyan: '#4fd8ff'
+  chartLime: '#b5fa67'
+  chartAmber: '#ffd166'
+  chartPink: '#ff86b7'
+  chartViolet: '#c792ff'
+  chartBlue: '#4b7ee8'
 typography:
   sans:
     fontFamily: 'DM Sans, Inter, ui-sans-serif, system-ui, sans-serif'
@@ -83,6 +89,9 @@ Cards and fields use white at 5% and 6% opacity; default and strong borders use 
 and 35%. Lime/Cyan tags use their respective accents at 14% opacity.
 Cyan indicates links and focus; red errors also have visible text and invalid semantics.
 Tooltip text is #101721 on white. Forced-colors mode retains system-operated scrollbars.
+The six `chart*` colours belong to data visuals and unit art in the Digital Learning Lab. They are
+not accents for buttons, links or body text, and a chart never relies on colour alone: every series
+also has a label.
 
 ## Typography
 

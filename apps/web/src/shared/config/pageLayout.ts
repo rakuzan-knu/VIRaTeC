@@ -28,6 +28,13 @@ export const PAGE_SECTIONS = {
       fr: 'Dernières publications',
       ar: 'أحدث المنشورات',
     }),
+    builtin('learning', {
+      en: 'Learning lab',
+      uk: 'Навчальна лабораторія',
+      de: 'Lernlabor',
+      fr: 'Laboratoire d’apprentissage',
+      ar: 'مختبر التعلّم',
+    }),
     builtin('getInvolved', {
       en: 'Get involved',
       uk: 'Долучитися',

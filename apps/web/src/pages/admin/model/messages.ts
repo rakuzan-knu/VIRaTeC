@@ -47,6 +47,10 @@ const EN_PERMISSIONS: PermissionCopy = {
     label: 'Audit log',
     description: 'See who changed what and when.',
   },
+  [AdminPermission.LEARNING_VIEW]: {
+    label: 'Learning reports',
+    description: 'See learners’ progress, mistakes and written texts.',
+  },
 };
 
 const UK_PERMISSIONS: PermissionCopy = {
@@ -85,6 +89,10 @@ const UK_PERMISSIONS: PermissionCopy = {
   [AdminPermission.AUDIT_VIEW]: {
     label: 'Журнал аудиту',
     description: 'Бачити, хто, що і коли змінив.',
+  },
+  [AdminPermission.LEARNING_VIEW]: {
+    label: 'Звіти з навчання',
+    description: 'Бачити прогрес, помилки та тексти студентів.',
   },
 };
 
@@ -125,6 +133,10 @@ const DE_PERMISSIONS: PermissionCopy = {
     label: 'Audit-Protokoll',
     description: 'Sehen, wer was wann geändert hat.',
   },
+  [AdminPermission.LEARNING_VIEW]: {
+    label: 'Lernberichte',
+    description: 'Fortschritt, Fehler und Texte der Lernenden ansehen.',
+  },
 };
 
 const FR_PERMISSIONS: PermissionCopy = {
@@ -163,6 +175,10 @@ const FR_PERMISSIONS: PermissionCopy = {
   [AdminPermission.AUDIT_VIEW]: {
     label: 'Journal d’audit',
     description: 'Voir qui a modifié quoi et quand.',
+  },
+  [AdminPermission.LEARNING_VIEW]: {
+    label: 'Rapports d’apprentissage',
+    description: 'Voir la progression, les erreurs et les textes des apprenants.',
   },
 };
 
@@ -203,6 +219,10 @@ const AR_PERMISSIONS: PermissionCopy = {
     label: 'سجل التدقيق',
     description: 'معرفة من غيّر ماذا ومتى.',
   },
+  [AdminPermission.LEARNING_VIEW]: {
+    label: 'تقارير التعلّم',
+    description: 'عرض تقدّم المتعلمين وأخطائهم ونصوصهم.',
+  },
 };
 
 const ADMIN_MESSAGES = defineMessages({
@@ -215,6 +235,7 @@ const ADMIN_MESSAGES = defineMessages({
       dashboard: 'Dashboard',
       users: 'Users',
       audit: 'Audit log',
+      learning: 'Learning',
       content: 'Content',
       siteEditor: 'Edit site',
       label: 'Admin sections',
@@ -444,6 +465,10 @@ const ADMIN_MESSAGES = defineMessages({
       'admin.access_updated': 'Changed administrator access',
       'admin.access_revoked': 'Revoked administrator access',
       'admin.ownership_transferred': 'Transferred ownership',
+      'admin.learning_report_viewed': 'Viewed a learning report',
+      'admin.learning_exported': 'Exported a learning group report',
+      'admin.certificate_issued': 'Issued a certificate',
+      'admin.certificate_revoked': 'Revoked a certificate',
       'admin.owner_assigned': 'Owner assigned',
       'admin.user_blocked': 'Suspended a user',
       'admin.user_unblocked': 'Restored a user',
@@ -476,6 +501,7 @@ const ADMIN_MESSAGES = defineMessages({
       dashboard: 'Дашборд',
       users: 'Користувачі',
       audit: 'Журнал аудиту',
+      learning: 'Навчання',
       content: 'Контент',
       siteEditor: 'Редагувати сайт',
       label: 'Розділи адмін-панелі',
@@ -705,6 +731,10 @@ const ADMIN_MESSAGES = defineMessages({
       'admin.access_updated': 'Змінено права адміністратора',
       'admin.access_revoked': 'Забрано права адміністратора',
       'admin.ownership_transferred': 'Передано володіння',
+      'admin.learning_report_viewed': 'Переглянуто звіт із навчання',
+      'admin.learning_exported': 'Вивантажено груповий звіт із навчання',
+      'admin.certificate_issued': 'Видано сертифікат',
+      'admin.certificate_revoked': 'Відкликано сертифікат',
       'admin.owner_assigned': 'Призначено власницю',
       'admin.user_blocked': 'Заблоковано користувача',
       'admin.user_unblocked': 'Відновлено користувача',
@@ -737,6 +767,7 @@ const ADMIN_MESSAGES = defineMessages({
       dashboard: 'Dashboard',
       users: 'Benutzer',
       audit: 'Audit-Protokoll',
+      learning: 'Lernen',
       content: 'Inhalte',
       siteEditor: 'Website bearbeiten',
       label: 'Adminbereiche',
@@ -973,6 +1004,10 @@ const ADMIN_MESSAGES = defineMessages({
       'admin.access_updated': 'Administratorzugriff geändert',
       'admin.access_revoked': 'Administratorzugriff entzogen',
       'admin.ownership_transferred': 'Inhaberschaft übertragen',
+      'admin.learning_report_viewed': 'Lernbericht angesehen',
+      'admin.learning_exported': 'Gruppenbericht exportiert',
+      'admin.certificate_issued': 'Zertifikat ausgestellt',
+      'admin.certificate_revoked': 'Zertifikat widerrufen',
       'admin.owner_assigned': 'Inhaber zugewiesen',
       'admin.user_blocked': 'Benutzer gesperrt',
       'admin.user_unblocked': 'Benutzer wiederhergestellt',
@@ -1005,6 +1040,7 @@ const ADMIN_MESSAGES = defineMessages({
       dashboard: 'Tableau de bord',
       users: 'Utilisateurs',
       audit: 'Journal d’audit',
+      learning: 'Apprentissage',
       content: 'Contenu',
       siteEditor: 'Modifier le site',
       label: 'Sections d’administration',
@@ -1248,6 +1284,10 @@ const ADMIN_MESSAGES = defineMessages({
       'admin.access_updated': 'Accès administrateur modifié',
       'admin.access_revoked': 'Accès administrateur révoqué',
       'admin.ownership_transferred': 'Propriété transférée',
+      'admin.learning_report_viewed': 'Rapport d’apprentissage consulté',
+      'admin.learning_exported': 'Rapport de groupe exporté',
+      'admin.certificate_issued': 'Certificat délivré',
+      'admin.certificate_revoked': 'Certificat révoqué',
       'admin.owner_assigned': 'Propriétaire désigné',
       'admin.user_blocked': 'Utilisateur suspendu',
       'admin.user_unblocked': 'Utilisateur rétabli',
@@ -1279,6 +1319,7 @@ const ADMIN_MESSAGES = defineMessages({
       dashboard: 'لوحة المعلومات',
       users: 'المستخدمون',
       audit: 'سجل التدقيق',
+      learning: 'التعلّم',
       content: 'المحتوى',
       siteEditor: 'تعديل الموقع',
       label: 'أقسام الإدارة',
@@ -1503,6 +1544,10 @@ const ADMIN_MESSAGES = defineMessages({
       'admin.access_updated': 'تم تغيير صلاحيات المسؤول',
       'admin.access_revoked': 'تم سحب صلاحيات المسؤول',
       'admin.ownership_transferred': 'تم نقل الملكية',
+      'admin.learning_report_viewed': 'تم عرض تقرير تعلّم',
+      'admin.learning_exported': 'تم تصدير تقرير المجموعة',
+      'admin.certificate_issued': 'تم إصدار شهادة',
+      'admin.certificate_revoked': 'تم إلغاء شهادة',
       'admin.owner_assigned': 'تم تعيين المالك',
       'admin.user_blocked': 'تم تعليق مستخدم',
       'admin.user_unblocked': 'تمت استعادة مستخدم',
