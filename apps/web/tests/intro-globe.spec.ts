@@ -8,6 +8,13 @@ const openGlobe = async (page: Page, search = '') => {
   await page.goto(`${PARTNERS_PAGE}${search}`);
 };
 
+const revealControls = async (page: Page) => {
+  const surface = page.getByRole('group', { name: 'Глобус університетів-партнерів' });
+  await surface.focus();
+  await page.keyboard.press('+');
+  await expect(page.locator('.intro-globe-controls')).toBeVisible();
+};
+
 const pointAt = (page: Page, index: number) =>
   page.locator('.intro-globe-point').nth(index).boundingBox();
 
@@ -39,6 +46,7 @@ test.describe('desktop', () => {
 
   test('back closes a university opened from the controls', async ({ page }) => {
     await openGlobe(page);
+    await revealControls(page);
     await page.getByRole('button', { name: 'Переглянути університети' }).click();
     await expect(page).toHaveURL(/partner=university-of-oxford/);
     await page.getByRole('button', { name: 'Наступний університет' }).click();
@@ -50,6 +58,7 @@ test.describe('desktop', () => {
 
   test('search filters universities and opens the chosen one', async ({ page }) => {
     await openGlobe(page);
+    await revealControls(page);
     await page.getByRole('button', { name: 'Пошук університетів' }).click();
     const search = page.getByRole('searchbox', { name: 'Пошук університетів' });
     await expect(search).toBeFocused();
@@ -62,6 +71,7 @@ test.describe('desktop', () => {
 
   test('the tour walks universities and stops on interaction', async ({ page }) => {
     await openGlobe(page);
+    await revealControls(page);
     await page.getByRole('button', { name: 'Почати тур' }).click();
     await expect(page).toHaveURL(/partner=university-of-oxford/);
     await expect(page).toHaveURL(/partner=lancaster-university/, { timeout: 8000 });
@@ -94,7 +104,8 @@ test('a shared link opens the university', async ({ page }) => {
 
 test('an unknown university in the link is ignored', async ({ page }) => {
   await openGlobe(page, '?partner=nowhere');
-  await expect(page.getByRole('button', { name: 'Переглянути університети' })).toBeVisible();
+  await expect(page.getByRole('group', { name: 'Глобус університетів-партнерів' })).toBeVisible();
+  await expect(page.locator('.intro-globe-card')).toHaveCount(0);
   await expect(page.getByRole('button', { name: 'Наступний університет' })).toHaveCount(0);
 });
 
