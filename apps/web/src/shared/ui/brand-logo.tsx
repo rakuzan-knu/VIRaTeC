@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { cn } from '@/shared/lib';
 import { ROUTES } from '@/shared/config/routes';
 import { useCommonMessages } from '@/shared/i18n';

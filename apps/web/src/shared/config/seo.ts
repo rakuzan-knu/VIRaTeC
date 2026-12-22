@@ -56,6 +56,18 @@ const FALLBACK_PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = {
         'Інтерактивні юніти VIRaTeC при КНУ: читайте графіки, пояснюйте дані й захищайте рішення англійською.',
     },
   },
+  [ROUTES.PEOPLE]: {
+    en: {
+      title: 'People',
+      description:
+        'Researchers, lecturers and students of the VIRaTeC community at Taras Shevchenko National University of Kyiv: find people by faculty, interests and role.',
+    },
+    uk: {
+      title: 'Люди',
+      description:
+        'Дослідники, викладачі та студенти спільноти VIRaTeC у КНУ імені Тараса Шевченка: шукайте людей за факультетом, інтересами та роллю.',
+    },
+  },
   [ROUTES.EVENTS]: {
     en: {
       title: 'Events',
@@ -103,6 +115,7 @@ export const SOCIAL_LOCALE: Messages<string> = {
 };
 
 const DESCRIPTION_LIMIT = 160;
+const TITLE_LIMIT = 65;
 
 export const normalizePath = (pathname: string) =>
   pathname.length > 1 ? pathname.replace(/\/+$/, '') : pathname;
@@ -110,8 +123,11 @@ export const normalizePath = (pathname: string) =>
 export const absoluteUrl = (pathname: string, siteUrl: string) =>
   new URL(normalizePath(pathname), siteUrl).href;
 
-export const formatTitle = (title: string | undefined, locale: Locale) =>
-  title ? `${title} — ${SITE_NAME}` : pickLocalized(DEFAULT_TITLE, locale);
+export const formatTitle = (title: string | undefined, locale: Locale) => {
+  if (!title) return pickLocalized(DEFAULT_TITLE, locale);
+  const branded = `${title} — ${SITE_NAME}`;
+  return branded.length > TITLE_LIMIT ? title : branded;
+};
 
 export const toMetaDescription = (text: string) => {
   const collapsed = text.replace(/\s+/g, ' ').trim();

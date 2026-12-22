@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { LEARNING_UNITS } from '@/entities/learning';
 import { buildLearningUnitPath, ROUTES } from '@/shared/config/routes';
 import { useLocalized } from '@/shared/i18n';

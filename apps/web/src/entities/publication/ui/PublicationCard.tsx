@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { buildPublicationPath } from '@/shared/config/routes';
 import { CardLinkLabel } from '@/shared/ui/card-link-label';
 import { MediaPlaceholder } from '@/shared/ui/media-placeholder';

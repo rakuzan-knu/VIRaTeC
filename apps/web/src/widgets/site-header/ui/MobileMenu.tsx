@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { ArrowLeftRight, ChevronDown } from 'lucide-react';
 import { UserAvatar, useIsAuthenticated } from '@/entities/session';
 import { cn, useBodyScrollLock, useFocusTrap } from '@/shared/lib';

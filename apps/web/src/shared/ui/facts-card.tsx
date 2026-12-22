@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { cn } from '@/shared/lib';
 
 export interface Fact {

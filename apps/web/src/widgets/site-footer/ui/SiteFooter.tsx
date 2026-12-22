@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { HOTKEYS, cn, useShortcutsHelpStore } from '@/shared/lib';
 import { ROUTES } from '@/shared/config/routes';
 import {
@@ -15,6 +15,7 @@ import languageGlobe from '@/shared/assets/icons/language-globe.svg';
 import chevronDown from '@/shared/assets/icons/chevron-down.svg';
 import linkedinIcon from '@/shared/assets/icons/linkedin.svg';
 import scholarIcon from '@/shared/assets/icons/google-scholar.svg';
+import { AlternateLanguageLink } from './AlternateLanguageLink';
 import { FOOTER_MESSAGES } from '../model/messages';
 import { useLanguageSwitch } from '../model/useLanguageSwitch';
 
@@ -283,6 +284,7 @@ export function SiteFooter() {
                 </Link>
               </li>
             ))}
+            <AlternateLanguageLink />
             <li className="hidden pointer-fine:list-item">
               <button
                 type="button"

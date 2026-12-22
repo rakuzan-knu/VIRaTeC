@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
-import { Link, type LinkProps } from 'react-router-dom';
+import { type LinkProps } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/shared/lib';
 

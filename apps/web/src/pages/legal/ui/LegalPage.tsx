@@ -1,5 +1,5 @@
 import { useMemo } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { CONTACT_EMAIL } from '@/shared/config/navigation';
 import { cn, useSeo } from '@/shared/lib';
 import { defineMessages, INTL_LOCALE, pickLocalized, useLocale, useLocalized } from '@/shared/i18n';

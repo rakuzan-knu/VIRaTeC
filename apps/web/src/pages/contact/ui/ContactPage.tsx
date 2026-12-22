@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { Check, Copy } from 'lucide-react';
 import { CONTACT_EMAIL, SOCIAL_LINKS } from '@/shared/config/navigation';
 import { defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';

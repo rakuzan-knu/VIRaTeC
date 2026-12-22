@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { cn, trackSpotlight } from '@/shared/lib';
 import { CardLinkLabel } from './card-link-label';
 import { MediaPlaceholder } from './media-placeholder';

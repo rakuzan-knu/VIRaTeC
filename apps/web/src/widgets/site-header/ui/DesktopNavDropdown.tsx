@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { ArrowRight } from 'lucide-react';
 import { cn } from '@/shared/lib';
 import type { NavGroup } from '@/shared/config/navigation';

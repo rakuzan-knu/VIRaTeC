@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { Link, NavLink } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
+import { NavLink } from '@/shared/ui/localized-nav-link';
 import { useIsAuthenticated } from '@/entities/session';
 import { cn, useDismiss } from '@/shared/lib';
 import { ROUTES } from '@/shared/config/routes';

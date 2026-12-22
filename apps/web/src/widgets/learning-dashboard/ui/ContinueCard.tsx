@@ -1,5 +1,5 @@
 import { ArrowRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import type { UnitProgress } from '@/entities/learning';
 import { buildLearningUnitPath } from '@/shared/config/routes';
 import { linkButtonClassName } from '@/shared/ui/link-button';

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import type { LearningMistake } from '@viratec/contracts';
 import { useLearningTexts, type UnitProgress } from '@/entities/learning';
 import { useUserId } from '@/entities/session';

@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { cn } from '@/shared/lib';
 import { Eyebrow } from '@/shared/ui/eyebrow';
 import { HeaderSpacer } from '@/shared/ui/header-spacer';

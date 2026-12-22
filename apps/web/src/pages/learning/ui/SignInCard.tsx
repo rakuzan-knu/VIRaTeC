@@ -1,4 +1,4 @@
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { ROUTES } from '@/shared/config/routes';
 import { linkButtonClassName } from '@/shared/ui/link-button';
 import { useLearningPageMessages } from '@/widgets/learning-dashboard';

@@ -22,6 +22,7 @@ import {
 } from '../model/usePublicationListing';
 import { useSeo } from '@/shared/lib';
 import { countUk, defineMessages, useCommonMessages, useLocalized } from '@/shared/i18n';
+import { PublicationArchive } from './PublicationArchive';
 
 const PUBLICATIONS_MESSAGES = defineMessages({
   en: {
@@ -38,6 +39,7 @@ const PUBLICATIONS_MESSAGES = defineMessages({
     showCount: (count: number) => `Show ${count} ${count === 1 ? 'result' : 'results'}`,
     empty: 'Nothing matches your search yet.',
     loadError: 'Could not load publications.',
+    archive: 'All publications by year',
   },
   uk: {
     documentTitle: 'Публікації',
@@ -55,6 +57,7 @@ const PUBLICATIONS_MESSAGES = defineMessages({
       `Показати ${countUk(count, { one: 'результат', few: 'результати', many: 'результатів' })}`,
     empty: 'За вашим запитом поки нічого не знайдено.',
     loadError: 'Не вдалося завантажити публікації.',
+    archive: 'Усі публікації за роками',
   },
   de: {
     documentTitle: 'Publikationen',
@@ -70,6 +73,7 @@ const PUBLICATIONS_MESSAGES = defineMessages({
     showCount: (count: number) => `${count} ${count === 1 ? 'Ergebnis' : 'Ergebnisse'} anzeigen`,
     empty: 'Noch nichts entspricht Ihrer Suche.',
     loadError: 'Publikationen konnten nicht geladen werden.',
+    archive: 'Alle Publikationen nach Jahr',
   },
   fr: {
     documentTitle: 'Publications',
@@ -85,6 +89,7 @@ const PUBLICATIONS_MESSAGES = defineMessages({
     showCount: (count: number) => `Afficher ${count} ${count <= 1 ? 'résultat' : 'résultats'}`,
     empty: 'Rien ne correspond encore à votre recherche.',
     loadError: 'Impossible de charger les publications.',
+    archive: 'Toutes les publications par année',
   },
   ar: {
     documentTitle: 'المنشورات',
@@ -100,6 +105,7 @@ const PUBLICATIONS_MESSAGES = defineMessages({
     showCount: (count: number) => `عرض ${count} ${count === 1 ? 'نتيجة' : 'نتائج'}`,
     empty: 'لا شيء يطابق بحثك بعد.',
     loadError: 'تعذّر تحميل المنشورات.',
+    archive: 'جميع المنشورات حسب السنة',
   },
 });
 
@@ -208,6 +214,9 @@ export function PublicationsPage() {
               </ul>
               {listing.hasMore && <LoadMoreButton onClick={listing.loadMore} />}
             </>
+          )}
+          {listing.publications.length > 0 && (
+            <PublicationArchive title={t.archive} publications={listing.publications} />
           )}
         </div>
       </section>

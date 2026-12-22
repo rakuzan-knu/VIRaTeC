@@ -1,5 +1,5 @@
 import { ArrowRight, ArrowUpRight } from 'lucide-react';
-import { Link } from 'react-router-dom';
+import { Link } from '@/shared/ui/localized-link';
 import { ROUTES } from '@/shared/config/routes';
 import { TEAM_LINKS } from '../config/team';
 import { useTeachingMessages } from '../model/messages';

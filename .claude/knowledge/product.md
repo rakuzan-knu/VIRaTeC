@@ -11,7 +11,7 @@ Two parts:
 - **Public site** — about the initiative, research areas, projects, publications, people, opportunities, contacts, legal pages. Pages are prerendered at build time; marketing page copy comes from Contentful.
 - **Member platform** — registration and sign-in (email + password, Google), 2FA, sessions, profile and privacy, avatar, data export and account deletion, saved publications and projects, community (posts, likes), an admin panel for staff.
 
-The interface defaults to `uk` until a visitor picks another language or opens an `/en` URL; translations live in `apps/web/src/shared/i18n`. Public pages are prerendered twice: Ukrainian at the plain path and English under `/en` (`ENGLISH_ROUTES` in `shared/config/routes.ts`), linked with `hreflang`. Internal links stay unprefixed; the language from an `/en` URL is kept in the locale store.
+The interface defaults to `uk` until a visitor picks another language or opens an `/en` URL; translations live in `apps/web/src/shared/i18n`. Public pages are prerendered twice: Ukrainian at the plain path and English under `/en` (`ENGLISH_ROUTES` in `shared/config/routes.ts`), linked with `hreflang`. Internal links on `/en` pages keep the `/en` prefix through `Link`/`NavLink` from `shared/ui/localized-link` and `localized-nav-link` (use them instead of the router's for public pages); the footer links each public page to its other-language version. The language from an `/en` URL is kept in the locale store.
 
 ## Pages
 

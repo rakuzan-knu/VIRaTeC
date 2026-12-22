@@ -131,6 +131,7 @@ export function usePublicationListing() {
       setSearch('');
       resetPagination();
     },
+    publications,
     featured,
     items: items.slice(0, visibleCount),
     totalCount: items.length + (featured ? 1 : 0),
