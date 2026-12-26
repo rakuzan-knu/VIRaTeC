@@ -1,6 +1,5 @@
-import { Download } from 'lucide-react';
 import { ROUTES } from '@/shared/config/routes';
-import { LinkButton, linkButtonClassName } from '@/shared/ui/link-button';
+import { LinkButton } from '@/shared/ui/link-button';
 import { TEXTBOOK } from '../config/textbook';
 import { useTeachingMessages } from '../model/messages';
 import { RESOURCE_CARD_CLASS, RESOURCE_TITLE_CLASS } from './styles';
@@ -16,7 +15,7 @@ export function TextbookCard() {
           {TEXTBOOK.title}
         </h3>
         <p lang="en" className="text-text-muted">
-          {TEXTBOOK.subtitle} · {t.edition(TEXTBOOK.edition)}
+          {TEXTBOOK.subtitle}
         </p>
       </div>
       <p className="max-w-[62ch] text-text-muted">{t.textbookText}</p>
@@ -27,18 +26,8 @@ export function TextbookCard() {
         <LinkButton to={ROUTES.LEARNING} className="w-full min-[320px]:whitespace-normal sm:w-auto">
           {t.launch}
         </LinkButton>
-        <a
-          href={TEXTBOOK.href}
-          download
-          className={linkButtonClassName({ variant: 'secondary', className: 'w-full sm:w-auto' })}
-        >
-          <Download aria-hidden="true" className="size-4" />
-          {t.download}
-        </a>
       </div>
-      <p className="text-sm text-text-subtle">
-        {t.file(TEXTBOOK.pages, TEXTBOOK.megabytes)}. {t.signIn}
-      </p>
+      <p className="text-sm text-text-subtle">{t.signIn}</p>
     </article>
   );
 }

@@ -36,12 +36,12 @@ const FALLBACK_PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = {
     en: {
       title: 'Teaching & Learning',
       description:
-        'VIRaTeC Digital Learning Lab at KNU: interactive textbooks and trainers, the DATA SPEAKS self-study guide and student-created digital resources.',
+        'VIRaTeC Digital Learning Lab at KNU: interactive trainers and student-created digital resources.',
     },
     uk: {
       title: 'Викладання та навчання',
       description:
-        'VIRaTeC Digital Learning Lab при КНУ: інтерактивні посібники й тренажери, посібник DATA SPEAKS і цифрові продукти студентів.',
+        'VIRaTeC Digital Learning Lab при КНУ: інтерактивні тренажери й цифрові продукти студентів.',
     },
   },
   [ROUTES.LEARNING]: {

@@ -26,7 +26,7 @@ Routes — `apps/web/src/shared/config/routes.ts` (`ROUTES`), router config — 
 | `/publications`, `/publications/:slug`                                   | `publications`, `publication-detail`                                                |
 | `/people`, `/people/:userId`                                             | `people`, `person`                                                                  |
 | `/events`, `/events/:eventId`, `/events/unsubscribe`                     | `events`, `event-detail`, `event-unsubscribe`                                       |
-| `/teaching-learning`, `/learning`                                        | `teaching-learning`, `learning` (textbook PDF in `public/resources`)                |
+| `/teaching-learning`, `/learning`                                        | `teaching-learning`, `learning`                                                     |
 | `/opportunities`, `/contact`                                             | `opportunities`, `contact`                                                          |
 | `/terms`, `/privacy`, `/cookies`, `/community-guidelines`                | `legal`                                                                             |
 | `/login`, `/register`, `/forgot-password`                                | `login`, `register`, `forgot-password` (guest routes, `GuestRoute`)                 |
