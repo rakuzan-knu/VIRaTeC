@@ -35,6 +35,8 @@ Routes — `apps/web/src/shared/config/routes.ts` (`ROUTES`), router config — 
 | `/admin`, `/admin/users`, `/admin/audit`                                 | `admin` (`ProtectedRoute`; staff permissions are checked by the API — `StaffGuard`) |
 | `*`                                                                      | `not-found`                                                                         |
 
+The Digital Learning Lab (`/learning`, `/learning/:unit`, its home and account sections) is switched off by `LEARNING_ENABLED` in `apps/web/src/shared/config/features.ts`; set it to `true` to bring it back. The backend learning endpoints stay active.
+
 ## Data model
 
 Schema — `apps/backend/prisma/schema.prisma`, migrations — `apps/backend/prisma/migrations`. Prisma enums are mirrored in `packages/contracts/src/enums.ts` — that is the contract with the frontend (it also holds API-only enums such as `OpenToOption`, `LanguageLevel`).

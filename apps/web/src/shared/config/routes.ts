@@ -1,3 +1,5 @@
+import { LEARNING_ENABLED } from './features';
+
 export const ROUTES = {
   HOME: '/',
   LOGIN: '/login',
@@ -57,7 +59,7 @@ export const ENGLISH_ROUTES: readonly string[] = [
   ROUTES.PEOPLE,
   ROUTES.CONTACT,
   ROUTES.TEACHING_LEARNING,
-  ROUTES.LEARNING,
+  ...(LEARNING_ENABLED ? [ROUTES.LEARNING] : []),
   ROUTES.TERMS,
   ROUTES.PRIVACY,
   ROUTES.COOKIES,

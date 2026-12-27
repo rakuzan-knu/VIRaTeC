@@ -1,4 +1,5 @@
 import { pickLocalized, type Locale, type Localized, type Messages } from '../i18n/model/types';
+import { LEARNING_ENABLED } from './features';
 import { ROUTES } from './routes';
 import { DEFAULT_SEO, PAGE_SEO_ENTRIES } from './seo.generated';
 
@@ -44,18 +45,22 @@ const FALLBACK_PAGE_SEO: Partial<Record<string, Localized<PageSeo>>> = {
         'VIRaTeC Digital Learning Lab при КНУ: інтерактивні тренажери й цифрові продукти студентів.',
     },
   },
-  [ROUTES.LEARNING]: {
-    en: {
-      title: 'Digital Learning Lab',
-      description:
-        'Interactive units from VIRaTeC at KNU: read charts, explain data and defend a decision in academic English.',
-    },
-    uk: {
-      title: 'Digital Learning Lab',
-      description:
-        'Інтерактивні юніти VIRaTeC при КНУ: читайте графіки, пояснюйте дані й захищайте рішення англійською.',
-    },
-  },
+  ...(LEARNING_ENABLED
+    ? {
+        [ROUTES.LEARNING]: {
+          en: {
+            title: 'Digital Learning Lab',
+            description:
+              'Interactive units from VIRaTeC at KNU: read charts, explain data and defend a decision in academic English.',
+          },
+          uk: {
+            title: 'Digital Learning Lab',
+            description:
+              'Інтерактивні юніти VIRaTeC при КНУ: читайте графіки, пояснюйте дані й захищайте рішення англійською.',
+          },
+        },
+      }
+    : {}),
   [ROUTES.PEOPLE]: {
     en: {
       title: 'People',

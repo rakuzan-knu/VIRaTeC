@@ -11,6 +11,7 @@ import {
 import { GuestRoute } from './GuestRoute';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RootLayout, RouteError, RouteFallback } from './RootLayout';
+import { LEARNING_ENABLED } from '@/shared/config/features';
 import { ENGLISH_ROUTES, ROUTES, toEnglishPath } from '@/shared/config/routes';
 import { endHydration } from '@/shared/lib';
 import { queryClient } from '../App';
@@ -241,16 +242,20 @@ export const routes: RouteObject[] = [
           Component: (await import('@/pages/teaching-learning')).TeachingLearningPage,
         }),
       },
-      {
-        path: ROUTES.LEARNING,
-        lazy: async () => ({ Component: (await import('@/pages/learning')).LearningPage }),
-      },
-      {
-        path: ROUTES.LEARNING_UNIT,
-        lazy: async () => ({
-          Component: (await import('@/pages/learning-unit')).LearningUnitPage,
-        }),
-      },
+      ...(LEARNING_ENABLED
+        ? [
+            {
+              path: ROUTES.LEARNING,
+              lazy: async () => ({ Component: (await import('@/pages/learning')).LearningPage }),
+            },
+            {
+              path: ROUTES.LEARNING_UNIT,
+              lazy: async () => ({
+                Component: (await import('@/pages/learning-unit')).LearningUnitPage,
+              }),
+            },
+          ]
+        : []),
       {
         path: ROUTES.CERTIFICATE,
         lazy: async () => ({

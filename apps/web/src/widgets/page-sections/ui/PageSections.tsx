@@ -44,7 +44,12 @@ export function PageSections<P extends LayoutPage>({ page, sections }: PageSecti
   const builtins: Record<string, ReactNode> = sections;
 
   return resolveSections(page, override ?? layout?.sections)
-    .filter((section) => !section.hidden && (section.type !== 'block' || blocks[section.blockId]))
+    .filter(
+      (section) =>
+        !section.hidden &&
+        (section.type !== 'block' || blocks[section.blockId]) &&
+        (section.type !== 'builtin' || builtins[section.key] !== null),
+    )
     .map((section, index) => {
       const block = section.type === 'block' ? blocks[section.blockId] : undefined;
       const node =

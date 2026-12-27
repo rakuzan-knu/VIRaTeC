@@ -1,3 +1,4 @@
+import { LEARNING_ENABLED } from '@/shared/config/features';
 import { ROUTES } from '@/shared/config/routes';
 import { useSeo } from '@/shared/lib';
 import { PageIntro } from '@/widgets/page-intro';
@@ -41,9 +42,11 @@ export function TeachingLearningPage() {
           <p className="text-text-muted">{t.strands}</p>
         </div>
         <ul className="grid gap-4 lg:grid-cols-2">
-          <li className="lg:col-span-2">
-            <TextbookCard />
-          </li>
+          {LEARNING_ENABLED && (
+            <li className="lg:col-span-2">
+              <TextbookCard />
+            </li>
+          )}
           <li>
             <StudentResourceCard />
           </li>
