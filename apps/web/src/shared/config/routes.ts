@@ -1,4 +1,4 @@
-import { LEARNING_ENABLED } from './features';
+export const LEARNING_ENABLED = false;
 
 export const ROUTES = {
   HOME: '/',

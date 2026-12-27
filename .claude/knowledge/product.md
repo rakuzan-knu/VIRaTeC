@@ -35,7 +35,7 @@ Routes — `apps/web/src/shared/config/routes.ts` (`ROUTES`), router config — 
 | `/admin`, `/admin/users`, `/admin/audit`                                 | `admin` (`ProtectedRoute`; staff permissions are checked by the API — `StaffGuard`) |
 | `*`                                                                      | `not-found`                                                                         |
 
-The Digital Learning Lab (`/learning`, `/learning/:unit`, its home and account sections) is switched off by `LEARNING_ENABLED` in `apps/web/src/shared/config/features.ts`; set it to `true` to bring it back. The backend learning endpoints stay active.
+The Digital Learning Lab (`/learning`, `/learning/:unit`, its home and account sections) is switched off by `LEARNING_ENABLED` in `apps/web/src/shared/config/routes.ts`; set it to `true` to bring it back. The backend learning endpoints stay active.
 
 ## Data model
 

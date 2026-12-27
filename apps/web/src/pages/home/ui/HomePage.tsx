@@ -4,7 +4,7 @@ import { PageLayout } from '@/widgets/page-layout';
 import { PageSections } from '@/widgets/page-sections';
 import { SiteFooter } from '@/widgets/site-footer';
 import { HeroSection } from './HeroSection';
-import { LEARNING_ENABLED } from '@/shared/config/features';
+import { LEARNING_ENABLED } from '@/shared/config/routes';
 import { useSeo } from '@/shared/lib';
 
 const AboutSection = lazy(async () => ({ default: (await import('./AboutSection')).AboutSection }));

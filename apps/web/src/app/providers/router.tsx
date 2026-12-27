@@ -11,8 +11,7 @@ import {
 import { GuestRoute } from './GuestRoute';
 import { ProtectedRoute } from './ProtectedRoute';
 import { RootLayout, RouteError, RouteFallback } from './RootLayout';
-import { LEARNING_ENABLED } from '@/shared/config/features';
-import { ENGLISH_ROUTES, ROUTES, toEnglishPath } from '@/shared/config/routes';
+import { ENGLISH_ROUTES, LEARNING_ENABLED, ROUTES, toEnglishPath } from '@/shared/config/routes';
 import { endHydration } from '@/shared/lib';
 import { queryClient } from '../App';
 

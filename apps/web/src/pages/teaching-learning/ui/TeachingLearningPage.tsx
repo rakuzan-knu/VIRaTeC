@@ -1,5 +1,4 @@
-import { LEARNING_ENABLED } from '@/shared/config/features';
-import { ROUTES } from '@/shared/config/routes';
+import { LEARNING_ENABLED, ROUTES } from '@/shared/config/routes';
 import { useSeo } from '@/shared/lib';
 import { PageIntro } from '@/widgets/page-intro';
 import { PageLayout } from '@/widgets/page-layout';

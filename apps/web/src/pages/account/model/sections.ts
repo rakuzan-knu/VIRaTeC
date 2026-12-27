@@ -1,4 +1,4 @@
-import { LEARNING_ENABLED } from '@/shared/config/features';
+import { LEARNING_ENABLED } from '@/shared/config/routes';
 
 const ALL_ACCOUNT_SECTIONS = [
   'profile',
